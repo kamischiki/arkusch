@@ -1,0 +1,119 @@
+{
+  "sections": [
+    {
+      "title": "Platforms & Languages",
+      "items": [
+        {
+          "question": "What platforms are supported, and when is Android coming?",
+          "answer": "Arkusch is available for iPhone and iPad on the App Store, with Mac and Android in progress. Android is not ready for testing yet, though you can reach out to join the tester list."
+        },
+        {
+          "question": "Which languages does the app support, and what happens if my phone uses another language?",
+          "answer": "Arkusch is localized in **English, German, and Ukrainian**. If your phone is set to another language, the app interface falls back to English automatically—while your own plant names, notes, tags, and custom fields stay in whatever language you write them in."
+        }
+      ]
+    },
+    {
+      "title": "Free vs. PRO & Pricing",
+      "items": [
+        {
+          "question": "How does the free version work compared to PRO?",
+          "answer": "In the free version, you get unlimited plants, unlimited photos, and up to **10 videos** with no time limit. PRO features—Places, GPS pins, Neighbours, Tags, and unlimited videos—are unlocked to test on your first 50 plants, followed by a single one-time purchase to unlock PRO for your entire collection."
+        },
+        {
+          "question": "Is PRO a subscription?",
+          "answer": "No. There are no recurring subscriptions—just a one-time unlock (priced by country, roughly around the cost of a cutting)."
+        },
+        {
+          "question": "Why isn't there a generic watering reminder or plant ID feature?",
+          "answer": "Arkusch is built for collectors who already know how to care for their plants and want a fast, reliable database rather than beginner alerts or guesswork IDs. Instead of generic \"water me\" pop-ups, you set custom reminders with your own instructions."
+        }
+      ]
+    },
+    {
+      "title": "Data, Backups & Switching Phones",
+      "items": [
+        {
+          "question": "Does Arkusch require an internet connection or an account?",
+          "answer": "No. Arkusch works offline by design and requires no account. Your data is stored locally on your device, and you stay in full control."
+        },
+        {
+          "question": "How do backups, CSV export, and iCloud sync work?",
+          "answer": "- **Backup & Export:** You can export your collection anytime. A full backup creates a folder containing a **CSV file** of your plant records alongside **two subfolders with all your images and videos**.\n- **iCloud Sync:** If you use Apple devices, optional iCloud sync keeps your plant data and photos updated across your own private iCloud account (I never have access to it). **Videos are intentionally excluded from iCloud sync** so they don't clog your cloud storage, though they are always included when you run a local backup/export."
+        },
+        {
+          "question": "Can I import my existing spreadsheet or Excel collection?",
+          "answer": "Yes. Save your Excel sheet as a **CSV file** (a standard option in Excel) and import it directly into Arkusch. You may only need to rename a few column headers to match—step-by-step instructions are built right into the app."
+        },
+        {
+          "question": "What happens if I lose my phone, switch to a new phone, or my iCloud is full?",
+          "answer": "- **If iCloud sync is enabled:** Sign in with the same Apple ID on your new phone and your synced records and photos return automatically.\n- **If you don't use iCloud, want to transfer videos, or your iCloud storage is full:** Export a backup folder from your old phone and import it on your new device—no cloud subscription required."
+        },
+        {
+          "question": "What happens if I delete the app?",
+          "answer": "Deleting Arkusch removes all local data from that device. If you don't use iCloud—or if you delete the app from *all* synced devices—your data is permanently lost unless you saved an exported backup folder first."
+        }
+      ]
+    },
+    {
+      "title": "Photos, Videos & Cataloging",
+      "items": [
+        {
+          "question": "How do videos work, and are there limits?",
+          "answer": "Video clips are built for quick voice-over notes when your hands are dirty and typing takes too long, or for documenting a plant's progress over time. Videos are saved at **[XXX quality / resolution / length]** to keep storage manageable. You can add up to **10 videos in the free version**, and unlimited videos with PRO."
+        },
+        {
+          "question": "Why aren't there dedicated fields for everything (like substrate or light)?",
+          "answer": "Every collector tracks different details—orchids, hostas, and aroids don't need the same form. Instead of bloating the main plant card with dozens of empty boxes, Arkusch keeps the card clean and gives you **Custom Fields** so you can add as many tailored fields as you need."
+        },
+        {
+          "question": "Why does every plant get an automatic ID?",
+          "answer": "Collectors often grow multiple specimens of the exact same species or cultivar—from different sources, batches, or propagation rounds. A unique short ID lets you tell them apart at a glance and find the right individual in seconds."
+        },
+        {
+          "question": "Can I duplicate or permanently delete a plant entry?",
+          "answer": "Yes. Tap the **three dots (•••) in the top-right corner of a plant card** to **duplicate** an entry (handy when logging multiple cuttings or seedlings with the same baseline info) or to **delete** it completely."
+        },
+        {
+          "question": "How can I sort and filter my collection?",
+          "answer": "You can sort your list **alphabetically**, by **newest added**, or by **last edited**, and filter by **location (Places)** or **tags** to narrow down large collections fast."
+        }
+      ]
+    },
+    {
+      "title": "Places, Outdoors & Dormant Plants",
+      "items": [
+        {
+          "question": "Why does Arkusch have both GPS pins and Neighbours?",
+          "answer": "Standard phone GPS can drift by a few meters—fine for a tree, not enough for small perennials in a dense bed. **Neighbours** combines a **free-text field** (for landmarks or notes) with a **selectable list of your existing tracked plants** nearby, so you can pinpoint dormant specimens long after winter clears the foliage and fades the labels."
+        },
+        {
+          "question": "How does moving plants between locations work?",
+          "answer": "In **Places**, you can **drag and drop** plants from one location to another—ideal for seasonal moves between indoors and outdoors. You can also **filter to show just two locations** at a time so you're only looking at the relevant plants while dragging and dropping."
+        }
+      ]
+    },
+    {
+      "title": "Stats, Finances & History",
+      "items": [
+        {
+          "question": "What statistics does Arkusch show, and why is the finance section collapsed by default?",
+          "answer": "Stats include your **total plant count**, a **clickable tag word cloud** (tapping any tag opens a filtered list of those plants), **loss/cause-of-death statistics**, and **collection finances** (tracking both **purchase prices** and **sold cuttings**). The finance section is collapsed by default so you can proudly show someone your plant count or tag cloud without exposing numbers over your shoulder."
+        },
+        {
+          "question": "What happens to plants I sell or lose?",
+          "answer": "Sold or lost plants aren't deleted—they move to separate history views with their **sale price** or **cause of death** recorded. Keeping lost plants in the **Graveyard** lets you review patterns and learn from past mistakes without cluttering your active shelf."
+        }
+      ]
+    },
+    {
+      "title": "Feedback & Support",
+      "items": [
+        {
+          "question": "Found a bug, hit a crash, or have a feature idea?",
+          "answer": "If the app crashes, technical crash logs are sent automatically via Firebase Crashlytics (and deleted after 90 days), **but please also send me a quick email**—knowing what you were doing helps me fix crashes as fast as possible. Feature requests and workflow ideas are always welcome too: **drop me a line at [your email / contact link]**, and your suggestion might make it into a future update."
+        }
+      ]
+    }
+  ]
+}
