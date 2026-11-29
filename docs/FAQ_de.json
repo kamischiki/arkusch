@@ -4,6 +4,10 @@
       "title": "Plattformen & Sprachen",
       "items": [
         {
+          "question": "Was bedeutet ARKUSCH?",
+          "answer": "*Arkusch* (аркуш) ist das ukrainische Wort für ein Blatt Papier oder eine Seite in einem Notizbuch. Der Name ist eine Hommage an klassische Gartenjournale, Karteikarten und handschriftliche Feldnotizen, auf die Pflanzensammler seit Generationen setzen – neu gedacht als schnelle, strukturierte digitale Datenbank für unterwegs im Garten."
+        },
+        {
           "question": "Auf welchen Plattformen ist Arkusch verfügbar, und wann kommt Android?",
           "answer": "Arkusch ist für iPhone, iPad und Mac im App Store verfügbar. Android kommt bald und kann noch nicht getestet werden; schreib mir gern, wenn du auf die Testerliste möchtest."
         },

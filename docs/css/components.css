@@ -83,7 +83,12 @@ a.btn:hover { transform: translateY(-1px); text-decoration: none; }
 @media (min-width: 820px) { .columns { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* ---------- Social proof clip + links ---------- */
-#clip { border-top: 3px solid var(--rule); }
+#clip {
+  margin-inline: clamp(12px, 2vw, 24px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+}
 .clip__intro { margin-bottom: var(--pad-2); }
 .clip__intro h2 { font-size: var(--step-2); }
 .clip { display: grid; gap: var(--pad-3) clamp(32px, 6vw, 80px); align-items: center; }
