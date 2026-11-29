@@ -1,7 +1,7 @@
 # ARKUSCH — Index For Plant Collectors
 ## 
 
-ARKUSCH is a dedicated tool for plant collectors to track, organize, and manage their collections with ease. Built for macOS, iPhone, and iPad, it helps you keep a precise inventory of your plants, regardless of your collection's size.
+[ARKUSCH](https://arkusch.kamischiki.de) is a dedicated tool for plant collectors to track, organize, and manage their collections with ease. Built for macOS, iPhone, and iPad, it helps you keep a precise inventory of your plants, regardless of your collection's size.
 [**Download on the App Store for Mac, iPhone and iPad.**](https://apps.apple.com/de/app/plant-tracker-arkusch/id6786742492?l=en-GB)
 
 ---
