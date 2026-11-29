@@ -11,10 +11,14 @@
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); margin-right: auto; }
 .brand img { width: 32px; height: auto; }
 .brand span { font-weight: 300; font-size: 1.15rem; letter-spacing: 0.08em; text-transform: uppercase; }
-.site-nav { display: none; gap: var(--pad-3); }
+.site-nav { display: flex; flex: 1 1 auto; align-items: center; gap: var(--pad-3); min-width: 0; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+.site-nav::-webkit-scrollbar { display: none; }
 .site-nav a { color: var(--text-2); text-decoration: none; font-weight: 500; font-size: var(--step--1); }
 .site-nav a:hover { color: var(--accent); }
-@media (min-width: 900px) { .site-nav { display: flex; } }
+@media (max-width: 899px) {
+  .site-header__inner { flex-wrap: wrap; }
+  .site-nav { order: 3; flex: 0 0 100%; padding-top: var(--pad-1); }
+}
 
 /* Segmented switches (language, Outdoor / Indoor) */
 .switch { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
@@ -26,7 +30,7 @@
 .switch button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .switch svg { width: 18px; height: 18px; flex: none; }
 .header-controls { display: flex; gap: var(--pad-3); flex-wrap: nowrap; justify-content: flex-end; }
-/* Keep the persistent header to a single slim row on phones */
+/* Keep the controls on the top row while the section nav scrolls below. */
 @media (max-width: 520px) {
   .site-header__inner { gap: var(--pad-1); }
   .header-controls { gap: 12px; }
@@ -45,6 +49,8 @@ a.btn:hover { transform: translateY(-1px); text-decoration: none; }
 .btn--soon { background: transparent; color: var(--text-2); border-color: var(--border); box-shadow: none; cursor: default; }
 .btn--soon { border-color: var(--text-3); border-style: dashed; }
 .btn-row { display: flex; flex-wrap: wrap; gap: var(--pad-2); }
+
+.site-header--faq .site-nav a[aria-current="page"] { color: var(--accent); }
 
 /* ---------- Ruled headline: the lines of the logo, as writing paper ---------- */
 .ruled {
@@ -76,7 +82,10 @@ a.btn:hover { transform: translateY(-1px); text-decoration: none; }
 .columns > li { display: grid; gap: var(--pad-1); align-content: start; padding-top: var(--pad-2); border-top: 3px solid var(--rule); }
 @media (min-width: 820px) { .columns { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-/* ---------- Random clip + links ---------- */
+/* ---------- Social proof clip + links ---------- */
+#clip { border-top: 3px solid var(--rule); }
+.clip__intro { margin-bottom: var(--pad-2); }
+.clip__intro h2 { font-size: var(--step-2); }
 .clip { display: grid; gap: var(--pad-3) clamp(32px, 6vw, 80px); align-items: center; }
 @media (min-width: 820px) { .clip--has-media { grid-template-columns: min(300px, 38%) minmax(0, 1fr); } }
 .clip__media { display: grid; gap: var(--pad-2); width: min(300px, 100%); justify-self: center; }

@@ -113,14 +113,14 @@
     var localizedRoute = /\/(de|uk)\/faq\.html$/.test(location.pathname);
     var prefix = localizedRoute ? "../" : "";
     var code = lang === "uk" ? "ua" : lang;
-    fetch(prefix + "FAQ_" + code + ".json")
+    fetch(prefix + "FAQ_" + code + ".json", { cache: "no-store" })
       .then(function (response) {
         if (!response.ok) throw new Error("FAQ data unavailable");
         return response.json();
       })
       .then(function (data) {
         if (code !== "en" && !hasItems(data)) {
-          return fetch(prefix + "FAQ_en.json")
+          return fetch(prefix + "FAQ_en.json", { cache: "no-store" })
             .then(function (response) {
               if (!response.ok) throw new Error("English FAQ data unavailable");
               return response.json();

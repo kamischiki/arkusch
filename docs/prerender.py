@@ -3,7 +3,7 @@
 Bakes all text from i18n/*.js into the HTML so crawlers see real content without running JS.
 Run it (from any folder; it works in the folder it sits in) (re-run after every change to an HTML file or i18n/*.js):
 
-    python3 prerender.py https://kamischiki.github.io/arkusch      # your final public URL, no trailing slash
+    python3 prerender.py https://arkusch.kamischiki.de             # your final public URL, no trailing slash
 
 What it does
 - index.html, privacy-*.html, imprint.html: English text written into the markup (JS still translates as before)
@@ -21,10 +21,14 @@ import html as H, json, os, re, sys
 if len(sys.argv) < 2:
     sys.exit(__doc__)
 BASE = sys.argv[1].rstrip("/")
+FAQ_ONLY = "--faq-only" in sys.argv[2:]
+PRIVACY_APP_ONLY = "--privacy-app-only" in sys.argv[2:]
+SEO_ONLY = "--seo-only" in sys.argv[2:]
+HOME_ONLY = "--home-only" in sys.argv[2:]
 os.chdir(os.path.dirname(os.path.abspath(__file__)))  # work in the site folder, wherever the command is run from
 LANGS = ["en", "de", "uk"]
 DIRS = {"en": "", "de": "de/", "uk": "uk/"}
-PAGES = ["index.html", "privacy-app.html", "privacy-site.html", "imprint.html"]
+PAGES = ["index.html", "privacy-app.html", "privacy-site.html", "imprint.html", "faq.html"]
 NOINDEX = {"imprint.html"}
 
 
@@ -126,6 +130,51 @@ def plans(h):
     return h
 
 
+def faq_inline(text):
+    tokens = re.split(r'(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)', text)
+    out = []
+    for token in tokens:
+        if token.startswith("**") and token.endswith("**"):
+            out.append(f"<strong>{H.escape(token[2:-2])}</strong>")
+        elif token.startswith("`") and token.endswith("`"):
+            out.append(f"<code>{H.escape(token[1:-1])}</code>")
+        elif token.startswith("*") and token.endswith("*"):
+            out.append(f"<em>{H.escape(token[1:-1])}</em>")
+        else:
+            out.append(H.escape(token))
+    return "".join(out)
+
+
+def faq_answer(text):
+    blocks, paragraph, bullets = [], [], []
+
+    def flush_paragraph():
+        if paragraph:
+            blocks.append(f"<p>{faq_inline(' '.join(paragraph))}</p>")
+            paragraph.clear()
+
+    def flush_bullets():
+        if bullets:
+            items = "".join(f"<li>{faq_inline(item)}</li>" for item in bullets)
+            blocks.append(f"<ul>{items}</ul>")
+            bullets.clear()
+
+    for line in text.splitlines():
+        bullet = re.match(r'^\s*-\s+(.+)$', line)
+        if bullet:
+            flush_paragraph()
+            bullets.append(bullet.group(1))
+        elif not line.strip():
+            flush_paragraph()
+            flush_bullets()
+        else:
+            flush_bullets()
+            paragraph.append(line.strip())
+    flush_paragraph()
+    flush_bullets()
+    return '<div class="faq-item__answer">' + "".join(blocks) + "</div>"
+
+
 def fill(h, lang):
     def text(m):
         v = t(m.group(3), lang)
@@ -149,8 +198,9 @@ def fill(h, lang):
 def head(h, file, lang):
     key = (re.search(r'data-title-key="([^"]+)"', h) or [None, "meta.title"])[1]
     h = re.sub(r"<title>.*?</title>", lambda m: f"<title>{H.escape(t(key, lang), quote=False)}</title>", h, flags=re.S)
+    description_key = "faq.description" if file == "faq.html" else "meta.description"
     h = re.sub(r'(<meta name="description" content=")[^"]*(")',
-               lambda m: m.group(1) + H.escape(t("meta.description", lang)) + m.group(2), h)
+               lambda m: m.group(1) + H.escape(t(description_key, lang) or "") + m.group(2), h)
     if file == "index.html":
         og_desc = t("hero.line1", lang) + " " + t("hero.line2", lang)
         h = re.sub(r'(property="og:title" content=")[^"]*(")', lambda m: m.group(1) + H.escape(t("meta.title", lang)) + m.group(2), h)
@@ -165,9 +215,9 @@ def head(h, file, lang):
         for l in LANGS:
             b.append(f'<link rel="alternate" hreflang="{l}" href="{url(file, l)}">')
         b.append(f'<link rel="alternate" hreflang="x-default" href="{url(file, "en")}">')
+    b.append(f'<meta property="og:url" content="{url(file, lang)}">')
     if file == "index.html":
-        b += [f'<meta property="og:url" content="{url(file, lang)}">',
-              f'<meta property="og:locale" content="{ {"en": "en_US", "de": "de_DE", "uk": "uk_UA"}[lang] }">',
+        b += [f'<meta property="og:locale" content="{ {"en": "en_US", "de": "de_DE", "uk": "uk_UA"}[lang] }">',
               f'<meta name="twitter:image" content="{BASE}/images/brand/og-image.jpg">']
         ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Arkusch",
               "applicationCategory": "LifestyleApplication", "operatingSystem": "iOS, iPadOS, macOS",
@@ -190,6 +240,30 @@ def render(src, file, lang):
     if file == "index.html":
         h = fix_to_top(h)
         h = plans(h)
+    if file == "faq.html":
+        code = "ua" if lang == "uk" else lang
+        data = json.loads(read(f"FAQ_{code}.json"))
+        has_items = any(
+            str(item.get("question", "")).strip() and str(item.get("answer", "")).strip()
+            for section in data.get("sections", [])
+            for item in section.get("items", [])
+        )
+        if lang != "en" and not has_items:
+            data = json.loads(read("FAQ_en.json"))
+        topics = []
+        for section in data.get("sections", []):
+            title = str(section.get("title", "")).strip()
+            items = []
+            for item in section.get("items", []):
+                question = str(item.get("question", "")).strip()
+                answer = str(item.get("answer", "")).strip()
+                if question and answer:
+                    items.append(f'<details class="faq-item"><summary>{H.escape(question)}</summary>{faq_answer(answer)}</details>')
+            if title and items:
+                topics.append(f'<section class="faq-topic"><h2>{H.escape(title)}</h2><div class="faq-topic__items">{"".join(items)}</div></section>')
+        if topics:
+            h = re.sub(r'(<!-- faq-content:start -->).*?(<!-- faq-content:end -->)',
+                       lambda m: m.group(1) + "\n          " + "\n          ".join(topics) + "\n          " + m.group(2), h, count=1, flags=re.S)
     h = stores(h)
     h = fill(h, lang)
     h = head(h, file, lang)
@@ -200,17 +274,26 @@ def render(src, file, lang):
     return h
 
 
-for file in PAGES:
-    src = read(file)
-    for lang in LANGS:
+FILES = [] if SEO_ONLY else ["index.html"] if HOME_ONLY else ["faq.html"] if FAQ_ONLY else ["privacy-app.html"] if PRIVACY_APP_ONLY else PAGES
+for file in FILES:
+    src = read(".faq-template.html" if file == "faq.html" else file)
+    for lang in (["de", "uk"] if HOME_ONLY else LANGS):
         write(DIRS[lang] + file, render(src, file, lang))
 
+# Rewrite generated page metadata without touching page bodies or running clip processing.
+if SEO_ONLY:
+    for file in PAGES:
+        for lang in LANGS:
+            path = DIRS[lang] + file
+            write(path, head(read(path), file, lang))
+
 # ---- clips: originals (*.mov) -> small web .mp4 + poster, and js/reels-manifest.js (see make_clips.py)
-try:
-    import make_clips
-    make_clips.main()
-except ImportError:
-    print("make_clips.py not found next to prerender.py - clip list not updated")
+if not (FAQ_ONLY or PRIVACY_APP_ONLY or SEO_ONLY or HOME_ONLY):
+    try:
+        import make_clips
+        make_clips.main()
+    except ImportError:
+        print("make_clips.py not found next to prerender.py - clip list not updated")
 
 rows = []
 for file in (p for p in PAGES if p not in NOINDEX):
@@ -222,4 +305,4 @@ write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
       + "\n".join(rows) + "\n</urlset>\n")
 write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
-print("done:", ", ".join(PAGES), "+ de/ uk/ sitemap.xml robots.txt")
+print("done:", ", ".join(FILES) if FILES else "SEO metadata", "+ localized pages, sitemap.xml robots.txt")

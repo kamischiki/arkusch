@@ -5,6 +5,7 @@ section { padding-block: clamp(40px, 6vw, 80px); }
 .hero__grid { display: grid; gap: clamp(32px, 5vw, 64px); align-items: center; }
 .hero__copy { display: grid; gap: var(--pad-3); }
 .hero h1 { font-size: var(--step-4); font-weight: 700; }
+.hero__category { color: var(--text); font-size: var(--step--1); font-weight: 700; }
 .hero__body { display: grid; gap: var(--pad-2); }
 .hero__lead { font-size: var(--step-1); color: var(--text-2); }
 .hero__text { color: var(--text-2); }
@@ -44,3 +45,19 @@ section { padding-block: clamp(40px, 6vw, 80px); }
 .legal__draft { padding: var(--pad-2); border: 2px dashed var(--accent); border-radius: var(--radius); color: var(--text); max-width: none; }
 .legal__nav { display: flex; flex-wrap: wrap; gap: var(--pad-1) var(--pad-3); margin-top: var(--pad-3); }
 .legal .todo { padding: var(--pad-2); border: 2px dashed var(--accent); border-radius: var(--radius); color: var(--text); }
+.faq-list { display: grid; gap: 0; margin-top: var(--pad-2); }
+.faq-item { padding-block: var(--pad-1); border-top: 1px solid var(--border); }
+.faq-item summary { color: var(--text); font-weight: 700; cursor: pointer; }
+.faq-item__answer { display: grid; gap: var(--pad-1); margin-top: var(--pad-1); color: var(--text-2); }
+.faq-item__answer ul { display: grid; gap: var(--pad-1); padding-left: 1.2em; list-style: disc; }
+.faq-item__answer p { max-width: none; }
+.faq-topic { display: grid; gap: var(--pad-1); padding-block: 0; }
+.faq-topic + .faq-topic { padding-top: 48px; border-top: 1px solid var(--border); }
+.faq-topic h2 { margin: 0; color: var(--accent); font-size: var(--step-2); }
+.faq-topic__items { display: grid; }
+.faq-promo { border-block: 1px solid var(--border); }
+.faq-promo__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--pad-3); }
+.faq-promo__inner > div { display: grid; gap: var(--pad-1); }
+.faq-promo__inner h2 { font-size: var(--step-2); }
+.faq-promo__inner p { max-width: 68ch; color: var(--text-2); }
+@media (max-width: 640px) { .faq-promo__inner { align-items: flex-start; flex-direction: column; } }

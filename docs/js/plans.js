@@ -6,6 +6,7 @@
   var ITEMS = [
     { key: "unlimited",  tier: "free" },
     { key: "photos",     tier: "free" },
+    { key: "videosFree", tier: "free" },
     { key: "fields",     tier: "free" },
     { key: "events",     tier: "free" },
     { key: "reminders",  tier: "free" },
@@ -15,7 +16,8 @@
     { key: "places",     tier: "pro" },
     { key: "gps",        tier: "pro" },
     { key: "neighbours", tier: "pro" },
-    { key: "tags",       tier: "pro" }
+    { key: "tags",       tier: "pro" },
+    { key: "videosPro",  tier: "pro" }
   ];
 
   A.plans = {

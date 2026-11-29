@@ -5,7 +5,11 @@
       "items": [
         {
           "question": "What platforms are supported, and when is Android coming?",
-          "answer": "Arkusch is available for iPhone and iPad on the App Store, with Mac and Android in progress. Android is not ready for testing yet, though you can reach out to join the tester list."
+          "answer": "Arkusch is available for iPhone, iPad and Mac on the App Store. Android is coming soon and is not ready for testing yet, though you can reach out to join the tester list."
+        },
+        {
+          "question": "In which countries is Arkusch available?",
+          "answer": "Arkusch is available wherever the App Store is available, except in Russia and Belarus."
         },
         {
           "question": "Which languages does the app support, and what happens if my phone uses another language?",
@@ -18,7 +22,7 @@
       "items": [
         {
           "question": "How does the free version work compared to PRO?",
-          "answer": "In the free version, you get unlimited plants, unlimited photos, and up to **10 videos** with no time limit. PRO features—Places, GPS pins, Neighbours, Tags, and unlimited videos—are unlocked to test on your first 50 plants, followed by a single one-time purchase to unlock PRO for your entire collection."
+          "answer": "The free version includes unlimited plants, unlimited photos, and **10 videos total across your collection**—all on one plant or spread across many. This video allowance is separate from the 50-plant PRO trial. You can try the other PRO features on your first 50 plants. A one-time PRO purchase unlocks **all PRO features for your entire collection, including unlimited videos**."
         },
         {
           "question": "Is PRO a subscription?",
@@ -26,7 +30,7 @@
         },
         {
           "question": "Why isn't there a generic watering reminder or plant ID feature?",
-          "answer": "Arkusch is built for collectors who already know how to care for their plants and want a fast, reliable database rather than beginner alerts or guesswork IDs. Instead of generic \"water me\" pop-ups, you set custom reminders with your own instructions."
+          "answer": "Arkusch is built for collectors who already know their plants and want a fast, reliable database rather than beginner alerts or guesswork IDs. Serious collectors often seek out rare cultivars, specific clones, or new crosses—plants where you already know what you bought, and where AI photo recognition isn't reliable anyway. Plenty of dedicated apps already handle basic species lookup; Arkusch stays focused on being a fast, clutter-free system for your own records, lineage, and custom care reminders."
         }
       ]
     },
@@ -60,7 +64,7 @@
       "items": [
         {
           "question": "How do videos work, and are there limits?",
-          "answer": "Video clips are built for quick voice-over notes when your hands are dirty and typing takes too long, or for documenting a plant's progress over time. Videos are saved at **[XXX quality / resolution / length]** to keep storage manageable. You can add up to **10 videos in the free version**, and unlimited videos with PRO."
+          "answer": "Video clips are handy for quick voice notes when your hands are dirty or typing is a pain, and for capturing how a plant grows over time. You can add **10 videos total across your collection** for free. A one-time PRO purchase unlocks unlimited videos for your entire collection; the free video allowance is separate from the 50-plant PRO trial."
         },
         {
           "question": "Why aren't there dedicated fields for everything (like substrate or light)?",
@@ -83,6 +87,10 @@
     {
       "title": "Places, Outdoors & Dormant Plants",
       "items": [
+        {
+          "question": "Why doesn't Arkusch follow my device's Dark Mode automatically?",
+          "answer": "You can switch between Light and Dark themes manually right at the top of Settings—literally one tap away from the main screen. Light Mode is the default because high-contrast screens are far easier to read outdoors in direct sunlight while logging plants in the garden, while Dark Mode is ready whenever you prefer lower glare indoors."
+        },
         {
           "question": "Why does Arkusch have both GPS pins and Neighbours?",
           "answer": "Standard phone GPS can drift by a few meters—fine for a tree, not enough for small perennials in a dense bed. **Neighbours** combines a **free-text field** (for landmarks or notes) with a **selectable list of your existing tracked plants** nearby, so you can pinpoint dormant specimens long after winter clears the foliage and fades the labels."
@@ -111,7 +119,7 @@
       "items": [
         {
           "question": "Found a bug, hit a crash, or have a feature idea?",
-          "answer": "If the app crashes, technical crash logs are sent automatically via Firebase Crashlytics (and deleted after 90 days), **but please also send me a quick email**—knowing what you were doing helps me fix crashes as fast as possible. Feature requests and workflow ideas are always welcome too: **drop me a line at [your email / contact link]**, and your suggestion might make it into a future update."
+          "answer": "If the app crashes, technical crash logs are sent automatically via Firebase Crashlytics (and deleted after 90 days), **but please also send me a quick email**—knowing what you were doing helps me fix crashes as fast as possible. Feature requests and workflow ideas are always welcome too: **drop me a line at arkusch@gmx.net**, and your suggestion might make it into a future update."
         }
       ]
     }
