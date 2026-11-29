@@ -1,3 +1,4 @@
+![](docs/images/brand/og-image.jpg)
 # ARKUSCH — Index For Plant Collectors
 ## 
 
