@@ -267,6 +267,11 @@ def render(src, file, lang):
     h = stores(h)
     h = fill(h, lang)
     h = head(h, file, lang)
+    h = re.sub(
+        r'(<script src=")([^"]*(?:i18n/[^"]+\.js|js/i18n\.js))(")',
+        lambda m: m.group(1) + m.group(2) + "?v=20261129" + m.group(3),
+        h,
+    )
     extra = "" if lang == "en" else f' data-page-lang="{lang}"'
     h = re.sub(r"<html[^>]*>", f'<html lang="{lang}"{extra}>', h, count=1)
     if lang != "en":
