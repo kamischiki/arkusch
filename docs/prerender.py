@@ -6,9 +6,10 @@ Run it (from any folder; it works in the folder it sits in) (re-run after every 
     python3 prerender.py https://arkusch.kamischiki.de             # your final public URL, no trailing slash
 
 What it does
-- index.html, privacy-*.html, imprint.html: English text written into the markup (JS still translates as before)
+- localized text and App Store links are baked into HTML; privacy/legal contact links are static
 - de/ and uk/: full static copies in German / Ukrainian, with hreflang + canonical tags
 - --controls-only: migrate language/theme controls and sync browser theme colors without rebuilding page bodies
+- --seo-only: refresh SEO metadata and remove runtime scripts from static FAQ/privacy/legal pages
 - --features-only: rebuild only the localized Features pages
 - --data-ownership-only: rebuild only the localized data ownership pages
 - --pricing-only: rebuild only the localized Pricing pages
@@ -16,7 +17,8 @@ What it does
 - --why-only: rebuild only the localized Why Arkusch page
 - Features, data ownership, pricing, privacy, Why Arkusch, and FAQ pages have clean localized routes; their .html URLs remain compatible
 - App Store button gets its real href; Free/PRO lists are written out
-- imprint.html: noindex, and the e-mail is built by JS again (not plain text in the HTML)
+- FAQ uses native details/summary; FAQ, privacy and imprint pages need no runtime JavaScript
+- imprint.html: noindex; contact e-mail is written into the static markup
 - sitemap.xml and robots.txt
 - make_clips.py: converts videos/*.mov to small web .mp4 + poster (needs ffmpeg), skipping finished ones
 - js/reels-manifest.js: list of all clips in videos/ (poster = images/reels/<same name>.jpg if present);
@@ -40,7 +42,6 @@ WHY_ONLY = "--why-only" in sys.argv[2:]
 SEO_ONLY = "--seo-only" in sys.argv[2:]
 HOME_ONLY = "--home-only" in sys.argv[2:]
 CONTROLS_ONLY = "--controls-only" in sys.argv[2:]
-FAQ_JS_VERSION = "20261201"
 os.chdir(os.path.dirname(os.path.abspath(__file__)))  # work in the site folder, wherever the command is run from
 LANGS = ["en", "de", "uk"]
 DIRS = {"en": "", "de": "de/", "uk": "uk/"}
@@ -55,6 +56,7 @@ CLEAN_ROUTES = {
     "faq.html": "faq/",
 }
 NOINDEX = {"imprint.html"}
+NO_RUNTIME_JS_PAGES = {"faq.html", "privacy-app.html", "privacy-site.html", "imprint.html"}
 
 
 def read(p):
@@ -104,6 +106,7 @@ URLS = {s: (re.search(s + r'\s*:\s*\{\s*url:\s*"([^"]*)"', cfg) or [None, ""])[1
 
 
 EMAIL = (re.search(r'contactEmail:\s*"([^"]*)"', cfg) or [None, ""])[1]
+IMPRINT_URL = (re.search(r'imprintUrl:\s*"([^"]*)"', cfg) or [None, ""])[1]
 
 
 def output_path(file, lang, clean=False):
@@ -253,7 +256,57 @@ def stores(h):
     h = re.sub(r'<a\b[^>]*\bdata-store="(\w+)"[^>]*>', f, h)
     if URLS["mac"]:
         h = re.sub(r'<(\w+)([^>]*data-show-if-mac-soon)(?![^>]*\bhidden)([^>]*)>', r"<\1\2\3 hidden>", h)
+    if IMPRINT_URL:
+        def imprint_link(m):
+            tag = set_attr(m.group(0), "href", H.escape(IMPRINT_URL, quote=True))
+            tag = set_attr(tag, "target", "_blank")
+            return set_attr(tag, "rel", "noopener")
+
+        h = re.sub(r'<a\b[^>]*\bdata-imprint-link\b[^>]*>', imprint_link, h)
     return h
+
+
+def static_contact_email(h, file):
+    if file not in NO_RUNTIME_JS_PAGES:
+        return h
+
+    def replace_email(_):
+        if not EMAIL:
+            return "<a hidden></a>"
+        address = H.escape(EMAIL, quote=False)
+        href = H.escape(EMAIL, quote=True)
+        return f'<a href="mailto:{href}">{address}</a>'
+
+    h = re.sub(
+        r'<a\b(?=[^>]*\bdata-email-link\b)[^>]*>.*?</a>',
+        replace_email,
+        h,
+        flags=re.S,
+    )
+    if file == "imprint.html" and EMAIL:
+        h = re.sub(
+            r'<a href="mailto:[^"]+">[^<]*</a>',
+            replace_email,
+            h,
+            count=1,
+        )
+    return h
+
+
+def remove_runtime_scripts(h, file):
+    if file not in NO_RUNTIME_JS_PAGES:
+        return h
+    runtime_script = r'<script\b(?![^>]*\btype="application/ld\+json")[^>]*>.*?</script>'
+    h = re.sub(r'\s*' + runtime_script, "", h, flags=re.S)
+    if re.search(runtime_script, h, flags=re.S):
+        raise ValueError(f"Unexpected runtime script on static page {file}")
+    return h
+
+
+def finalize_page(h, file, lang):
+    h = static_contact_email(h, file)
+    h = head(h, file, lang)
+    return remove_runtime_scripts(h, file)
 
 
 def plans(h):
@@ -659,9 +712,6 @@ def head(h, file, lang):
 def render(src, file, lang, clean=False):
     current_path = output_path(file, lang, clean)
     h = controls(src, file, lang, current_path)
-    if file == "imprint.html" and EMAIL:  # imprint: e-mail stays visible as plain text (legal requirement)
-        h = re.sub(r'<a (?:data-email-link href="#"|href="mailto:[^"]+")></a>|<a href="mailto:[^"]+">[^<]*</a>',
-                   f'<a href="mailto:{EMAIL}">{EMAIL}</a>', h)
     if file == "index.html":
         h = fix_to_top(h)
     if file in ("index.html", "pricing.html"):
@@ -713,15 +763,10 @@ def render(src, file, lang, clean=False):
         )
     h = stores(h)
     h = fill(h, lang)
-    h = head(h, file, lang)
+    h = finalize_page(h, file, lang)
     h = re.sub(
         r'(<script src=")([^"]*(?:i18n/[^"]+\.js|js/i18n\.js))(")',
         lambda m: m.group(1) + m.group(2) + "?v=20261129" + m.group(3),
-        h,
-    )
-    h = re.sub(
-        r'(<script src=")([^"]*js/faq\.js)(")',
-        lambda m: m.group(1) + m.group(2) + f"?v={FAQ_JS_VERSION}" + m.group(3),
         h,
     )
     extra = "" if lang == "en" else f' data-page-lang="{lang}"'
@@ -786,7 +831,7 @@ if SEO_ONLY:
             if file in CLEAN_ROUTES:
                 paths.append(output_path(file, lang, clean=True))
             for path in paths:
-                write(path, head(read(path), file, lang))
+                write(path, finalize_page(read(path), file, lang))
 
 # ---- clips: originals (*.mov) -> small web .mp4 + poster, and js/reels-manifest.js (see make_clips.py)
 if not (FAQ_ONLY or FEATURES_ONLY or DATA_OWNERSHIP_ONLY or PRICING_ONLY or PRIVACY_ONLY or PRIVACY_APP_ONLY or WHY_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):

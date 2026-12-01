@@ -6,8 +6,7 @@ Arkusch.config = {
   mac: { url: "https://apps.apple.com/de/app/plant-tracker-arkusch/id6786742492?l=en-GB" },   // Mac App Store link, once it exists
 
   // Public contact address: "Write me" link, footer "Contact" and the privacy pages.
-  // The address is built by JavaScript instead of being typed into the HTML,
-  // which keeps it away from the simplest e-mail harvesters.
+  // The prerender script writes it into static privacy and imprint pages.
   contactEmail: "arkusch@gmx.net",
   // Imprint: leave empty to use this site's own imprint.html.
   imprintUrl: "",
