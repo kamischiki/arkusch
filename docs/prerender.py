@@ -16,6 +16,7 @@ What it does
 - --pricing-only: rebuild only the localized Pricing pages
 - --privacy-only: rebuild only the localized app and website privacy pages
 - --why-only: rebuild only the localized Why Arkusch page
+- --about-only: rebuild the localized About and Why pages and add the About footer link
 - Features, data ownership, pricing, privacy, Why Arkusch, and FAQ pages have clean localized routes; their .html URLs remain compatible
 - App Store button gets its real href; Free/PRO lists are written out
 - FAQ uses native details/summary; FAQ, privacy and imprint pages need no runtime JavaScript
@@ -40,15 +41,17 @@ PRICING_ONLY = "--pricing-only" in sys.argv[2:]
 PRIVACY_ONLY = "--privacy-only" in sys.argv[2:]
 PRIVACY_APP_ONLY = "--privacy-app-only" in sys.argv[2:]
 WHY_ONLY = "--why-only" in sys.argv[2:]
+ABOUT_ONLY = "--about-only" in sys.argv[2:]
 SEO_ONLY = "--seo-only" in sys.argv[2:]
 HOME_ONLY = "--home-only" in sys.argv[2:]
 CONTROLS_ONLY = "--controls-only" in sys.argv[2:]
 os.chdir(os.path.dirname(os.path.abspath(__file__)))  # work in the site folder, wherever the command is run from
 LANGS = ["en", "de", "uk"]
 DIRS = {"en": "", "de": "de/", "uk": "uk/"}
-PAGES = ["index.html", "why-arkusch.html", "features.html", "data-ownership.html", "pricing.html", "privacy-app.html", "privacy-site.html", "imprint.html", "faq.html"]
+PAGES = ["index.html", "why-arkusch.html", "about.html", "features.html", "data-ownership.html", "pricing.html", "privacy-app.html", "privacy-site.html", "imprint.html", "faq.html"]
 CLEAN_ROUTES = {
     "why-arkusch.html": "why-arkusch/",
+    "about.html": "about/",
     "features.html": "features/",
     "data-ownership.html": "data-ownership/",
     "pricing.html": "pricing/",
@@ -180,6 +183,40 @@ def site_navigation(h, file, lang, current_path=None):
         return m.group(1) + "\n" + "\n".join(links) + "\n      " + m.group(2)
 
     return re.sub(r'(<nav class="site-nav">).*?(</nav>)', replace, h, count=1, flags=re.S)
+
+
+def site_footer_about_link(h, file, lang, current_path):
+    footer_nav = re.search(
+        r'(<footer\b[^>]*>.*?<nav\b[^>]*>)(.*?)(</nav>.*?</footer>)',
+        h,
+        flags=re.S,
+    )
+    if not footer_nav:
+        footer_nav = re.search(
+            r'(<nav\b(?=[^>]*\bclass="[^"]*\blegal__nav\b)[^>]*>)(.*?)(</nav>)',
+            h,
+            flags=re.S,
+        )
+    if not footer_nav:
+        raise ValueError(f"Missing footer or legal navigation in {current_path}")
+    inner = footer_nav.group(2)
+    if re.search(r'\bdata-i18n="footer\.about"', inner):
+        return h
+
+    href = relative_page_url("about.html", lang, current_path)
+    current = ' aria-current="page"' if file == "about.html" else ""
+    label = H.escape(t("footer.about", lang) or "footer.about", quote=False)
+    link = f'<a href="{H.escape(href, quote=True)}" data-i18n="footer.about"{current}>{label}</a>'
+    faq_link = re.search(
+        r'<a\b[^>]*\bdata-i18n="footer\.faq"[^>]*>.*?</a>',
+        inner,
+        flags=re.S,
+    )
+    if faq_link:
+        inner = inner[:faq_link.end()] + "\n        " + link + inner[faq_link.end():]
+    else:
+        inner = inner.rstrip() + "\n        " + link + "\n      "
+    return h[:footer_nav.start(2)] + inner + h[footer_nav.end(2):]
 
 
 def controls(h, file, lang, current_path=None):
@@ -584,6 +621,7 @@ def structured_data(file, lang):
     if file != "index.html":
         breadcrumb_names = {
             "why-arkusch.html": "nav.why",
+            "about.html": "footer.about",
             "features.html": "nav.features",
             "data-ownership.html": "nav.data",
             "pricing.html": "nav.plans",
@@ -643,6 +681,7 @@ def head(h, file, lang):
     key = (re.search(r'data-title-key="([^"]+)"', h) or [None, "meta.title"])[1]
     title_key = {
         "faq.html": "faq.meta.title",
+        "about.html": "about.meta.title",
         "privacy-app.html": "pa.meta.title",
         "privacy-site.html": "ps.meta.title",
         "imprint.html": "im.meta.title",
@@ -661,6 +700,7 @@ def head(h, file, lang):
         raise ValueError(f"Missing <title> in {file} ({lang})")
     description_key = {
         "faq.html": "faq.meta.description",
+        "about.html": "about.meta.description",
         "why-arkusch.html": "why.meta.description",
         "features.html": "features.meta.description",
         "data-ownership.html": "data-ownership.meta.description",
@@ -730,12 +770,13 @@ def head(h, file, lang):
                 lambda m: m.group(1) + H.escape(t(key, lang) or "") + m.group(2),
                 h,
             )
-    elif file == "why-arkusch.html":
+    elif file in {"why-arkusch.html", "about.html"}:
+        page_key = "why" if file == "why-arkusch.html" else "about"
         for attribute, key in (
-            ('property="og:title" content="', "why.meta.title"),
-            ('property="og:description" content="', "why.meta.description"),
-            ('name="twitter:title" content="', "why.meta.title"),
-            ('name="twitter:description" content="', "why.meta.description"),
+            ('property="og:title" content="', f"{page_key}.meta.title"),
+            ('property="og:description" content="', f"{page_key}.meta.description"),
+            ('name="twitter:title" content="', f"{page_key}.meta.title"),
+            ('name="twitter:description" content="', f"{page_key}.meta.description"),
         ):
             h = re.sub(
                 rf'({re.escape(attribute)})[^"]*(")',
@@ -827,7 +868,7 @@ def render(src, file, lang, clean=False):
     h = re.sub(r"<html[^>]*>", f'<html lang="{lang}"{extra}>', h, count=1)
     h = local_page_links(h, lang, current_path)
     h = local_assets(h, current_path)
-    return h
+    return site_footer_about_link(h, file, lang, current_path)
 
 
 if CONTROLS_ONLY:
@@ -857,6 +898,8 @@ else:
         FILES = ["pricing.html"]
     elif WHY_ONLY:
         FILES = ["why-arkusch.html"]
+    elif ABOUT_ONLY:
+        FILES = ["about.html", "why-arkusch.html"]
     elif PRIVACY_ONLY:
         FILES = ["privacy-app.html", "privacy-site.html"]
     elif PRIVACY_APP_ONLY:
@@ -870,6 +913,7 @@ else:
             "data-ownership.html": ".data-ownership-template.html",
             "pricing.html": ".pricing-template.html",
             "why-arkusch.html": ".why-arkusch-template.html",
+            "about.html": ".about-template.html",
         }.get(file, file)
         src = read(source)
         for lang in (["de", "uk"] if HOME_ONLY else LANGS):
@@ -877,6 +921,17 @@ else:
             if file in CLEAN_ROUTES:
                 clean_path = output_path(file, lang, clean=True)
                 write(clean_path, render(src, file, lang, clean=True))
+
+    if ABOUT_ONLY:
+        for file in PAGES:
+            for lang in LANGS:
+                paths = [output_path(file, lang)]
+                if file in CLEAN_ROUTES:
+                    clean_path = output_path(file, lang, clean=True)
+                    if os.path.exists(clean_path):
+                        paths.append(clean_path)
+                for path in paths:
+                    write(path, site_footer_about_link(read(path), file, lang, path))
 
 # Rewrite generated page metadata without touching page bodies or running clip processing.
 if SEO_ONLY:
@@ -889,7 +944,7 @@ if SEO_ONLY:
                 write(path, finalize_page(read(path), file, lang))
 
 # ---- clips: originals (*.mov) -> small web .mp4 + poster, and js/reels-manifest.js (see make_clips.py)
-if not (FAQ_ONLY or FEATURES_ONLY or DATA_OWNERSHIP_ONLY or PRICING_ONLY or PRIVACY_ONLY or PRIVACY_APP_ONLY or WHY_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):
+if not (FAQ_ONLY or FEATURES_ONLY or DATA_OWNERSHIP_ONLY or PRICING_ONLY or PRIVACY_ONLY or PRIVACY_APP_ONLY or WHY_ONLY or ABOUT_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):
     try:
         import make_clips
         make_clips.main()
