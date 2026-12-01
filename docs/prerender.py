@@ -18,6 +18,7 @@ What it does
 - --why-only: rebuild only the localized Why Arkusch page
 - --about-only: rebuild the localized About and Why pages and add the About footer link
 - --i18n-scripts-only: keep only the English fallback and current-page language bundles
+- --brand-logos-only: use one theme-aware brand image per generated page
 - Features, data ownership, pricing, privacy, Why Arkusch, and FAQ pages have clean localized routes; their .html URLs remain compatible
 - App Store button gets its real href; Free/PRO lists are written out
 - FAQ uses native details/summary; FAQ, privacy and imprint pages need no runtime JavaScript
@@ -44,6 +45,7 @@ PRIVACY_APP_ONLY = "--privacy-app-only" in sys.argv[2:]
 WHY_ONLY = "--why-only" in sys.argv[2:]
 ABOUT_ONLY = "--about-only" in sys.argv[2:]
 I18N_SCRIPTS_ONLY = "--i18n-scripts-only" in sys.argv[2:]
+BRAND_LOGOS_ONLY = "--brand-logos-only" in sys.argv[2:]
 SEO_ONLY = "--seo-only" in sys.argv[2:]
 HOME_ONLY = "--home-only" in sys.argv[2:]
 CONTROLS_ONLY = "--controls-only" in sys.argv[2:]
@@ -339,6 +341,30 @@ def select_locale_dictionaries(h, lang):
         lambda m: m.group(0) if m.group(1) in keep else "",
         h,
     )
+
+
+def responsive_brand_logos(h):
+    pair = re.compile(
+        r'(?m)^(?P<indent>[ \t]*)<img class="on-light" src="(?P<base>(?:\.\./)*images/brand/)leaf-dark\.png" alt="" width="(?P<width>\d+)" height="(?P<height>\d+)">\n'
+        r'(?P=indent)<img class="on-dark" src="(?P=base)leaf-light\.png" alt="" width="(?P=width)" height="(?P=height)">'
+    )
+
+    def replace(match):
+        indent = match.group("indent")
+        inner = indent + "  "
+        base = match.group("base")
+        width = match.group("width")
+        height = match.group("height")
+        return "\n".join((
+            f"{indent}<picture>",
+            f'{inner}<source media="(prefers-color-scheme: dark)" type="image/webp" srcset="{base}leaf-light.webp">',
+            f'{inner}<source media="(prefers-color-scheme: dark)" srcset="{base}leaf-light.png">',
+            f'{inner}<source type="image/webp" srcset="{base}leaf-dark.webp">',
+            f'{inner}<img src="{base}leaf-dark.png" alt="" width="{width}" height="{height}">',
+            f"{indent}</picture>",
+        ))
+
+    return pair.sub(replace, h)
 
 
 # ---- steps -----------------------------------------------------------------
@@ -889,6 +915,7 @@ def render(src, file, lang, clean=False):
     h = local_page_links(h, lang, current_path)
     h = local_assets(h, current_path)
     h = select_locale_dictionaries(h, lang)
+    h = responsive_brand_logos(h)
     return site_footer_about_link(h, file, lang, current_path)
 
 
@@ -915,6 +942,17 @@ elif I18N_SCRIPTS_ONLY:
             for path in paths:
                 write(path, select_locale_dictionaries(read(path), lang))
     print("done: current-language dictionaries with English fallback")
+elif BRAND_LOGOS_ONLY:
+    for file in PAGES:
+        for lang in LANGS:
+            paths = [output_path(file, lang)]
+            if file in CLEAN_ROUTES:
+                clean_path = output_path(file, lang, clean=True)
+                if os.path.exists(clean_path):
+                    paths.append(clean_path)
+            for path in paths:
+                write(path, responsive_brand_logos(read(path)))
+    print("done: theme-aware brand logos")
 else:
     if SEO_ONLY:
         FILES = []
@@ -976,14 +1014,14 @@ if SEO_ONLY:
                 write(path, finalize_page(read(path), file, lang))
 
 # ---- clips: originals (*.mov) -> small web .mp4 + poster, and js/reels-manifest.js (see make_clips.py)
-if not (FAQ_ONLY or FEATURES_ONLY or DATA_OWNERSHIP_ONLY or PRICING_ONLY or PRIVACY_ONLY or PRIVACY_APP_ONLY or WHY_ONLY or ABOUT_ONLY or I18N_SCRIPTS_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):
+if not (FAQ_ONLY or FEATURES_ONLY or DATA_OWNERSHIP_ONLY or PRICING_ONLY or PRIVACY_ONLY or PRIVACY_APP_ONLY or WHY_ONLY or ABOUT_ONLY or I18N_SCRIPTS_ONLY or BRAND_LOGOS_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):
     try:
         import make_clips
         make_clips.main()
     except ImportError:
         print("make_clips.py not found next to prerender.py - clip list not updated")
 
-if not (CONTROLS_ONLY or I18N_SCRIPTS_ONLY):
+if not (CONTROLS_ONLY or I18N_SCRIPTS_ONLY or BRAND_LOGOS_ONLY):
     rows = []
     for file in (p for p in PAGES if p not in NOINDEX):
         for lang in LANGS:

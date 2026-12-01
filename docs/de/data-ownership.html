@@ -37,8 +37,12 @@
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="brand" href="./" aria-label="Arkusch">
-        <img class="on-light" src="../images/brand/leaf-dark.png" alt="" width="38" height="37">
-        <img class="on-dark" src="../images/brand/leaf-light.png" alt="" width="38" height="37">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" type="image/webp" srcset="../images/brand/leaf-light.webp">
+          <source media="(prefers-color-scheme: dark)" srcset="../images/brand/leaf-light.png">
+          <source type="image/webp" srcset="../images/brand/leaf-dark.webp">
+          <img src="../images/brand/leaf-dark.png" alt="" width="38" height="37">
+        </picture>
         <span>Arkusch</span>
       </a>
       <nav class="site-nav">
@@ -78,8 +82,12 @@
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <a class="brand" href="./" aria-label="Arkusch">
-        <img class="on-light" src="../images/brand/leaf-dark.png" alt="" width="38" height="37">
-        <img class="on-dark" src="../images/brand/leaf-light.png" alt="" width="38" height="37">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" type="image/webp" srcset="../images/brand/leaf-light.webp">
+          <source media="(prefers-color-scheme: dark)" srcset="../images/brand/leaf-light.png">
+          <source type="image/webp" srcset="../images/brand/leaf-dark.webp">
+          <img src="../images/brand/leaf-dark.png" alt="" width="38" height="37">
+        </picture>
         <span>Arkusch</span>
       </a>
       <small data-i18n="footer.rights">© 2026 Arkusch</small>
