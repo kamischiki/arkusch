@@ -2,6 +2,8 @@ window.Arkusch = window.Arkusch || {}; Arkusch.strings = Arkusch.strings || {};
 Arkusch.strings.uk = {
   "meta.title": "Arkusch — база даних для серйозних колекціонерів рослин",
   "meta.description": "Arkusch — додаток і база даних для обліку колекції рослин. Каталогізуй рослини, веди облік колекції, покупок і продажу живців та імпортуй дані з Excel або CSV.",
+  "features.meta.title": "Можливості бази даних рослин для колекціонерів | Arkusch",
+  "features.meta.description": "Веди записи про рослини, додавай фото й відео, власні поля, родовід, місця та GPS-позначки. Фіксуй події й завдання для колекції на iPhone, iPad і Mac.",
   "faq.title": "Поширені запитання",
   "faq.description": "Відповіді на поширені запитання про додаток Arkusch для обліку колекції рослин.",
   "faq.empty": "Запитань поки немає.",

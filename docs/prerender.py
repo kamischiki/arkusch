@@ -9,7 +9,8 @@ What it does
 - index.html, privacy-*.html, imprint.html: English text written into the markup (JS still translates as before)
 - de/ and uk/: full static copies in German / Ukrainian, with hreflang + canonical tags
 - --controls-only: migrate language/theme controls and sync browser theme colors without rebuilding page bodies
-- FAQ pages are available under /faq/ and localized /de/faq/, /uk/faq/ routes; .html URLs remain compatible
+- --features-only: rebuild only the localized Features pages
+- Features and FAQ pages have clean localized routes; their .html URLs remain compatible
 - App Store button gets its real href; Free/PRO lists are written out
 - imprint.html: noindex, and the e-mail is built by JS again (not plain text in the HTML)
 - sitemap.xml and robots.txt
@@ -25,6 +26,7 @@ if len(sys.argv) < 2:
     sys.exit(__doc__)
 BASE = sys.argv[1].rstrip("/")
 FAQ_ONLY = "--faq-only" in sys.argv[2:]
+FEATURES_ONLY = "--features-only" in sys.argv[2:]
 PRIVACY_APP_ONLY = "--privacy-app-only" in sys.argv[2:]
 SEO_ONLY = "--seo-only" in sys.argv[2:]
 HOME_ONLY = "--home-only" in sys.argv[2:]
@@ -33,8 +35,8 @@ FAQ_JS_VERSION = "20261201"
 os.chdir(os.path.dirname(os.path.abspath(__file__)))  # work in the site folder, wherever the command is run from
 LANGS = ["en", "de", "uk"]
 DIRS = {"en": "", "de": "de/", "uk": "uk/"}
-PAGES = ["index.html", "privacy-app.html", "privacy-site.html", "imprint.html", "faq.html"]
-CLEAN_ROUTES = {"faq.html": "faq/"}
+PAGES = ["index.html", "features.html", "privacy-app.html", "privacy-site.html", "imprint.html", "faq.html"]
+CLEAN_ROUTES = {"features.html": "features/", "faq.html": "faq/"}
 NOINDEX = {"imprint.html"}
 
 
@@ -299,7 +301,10 @@ def fill(h, lang):
 def head(h, file, lang):
     key = (re.search(r'data-title-key="([^"]+)"', h) or [None, "meta.title"])[1]
     h = re.sub(r"<title>.*?</title>", lambda m: f"<title>{H.escape(t(key, lang), quote=False)}</title>", h, flags=re.S)
-    description_key = "faq.description" if file == "faq.html" else "meta.description"
+    description_key = {
+        "faq.html": "faq.description",
+        "features.html": "features.meta.description",
+    }.get(file, "meta.description")
     h = re.sub(r'(<meta name="description" content=")[^"]*(")',
                lambda m: m.group(1) + H.escape(t(description_key, lang) or "") + m.group(2), h)
     if file == "index.html":
@@ -307,6 +312,18 @@ def head(h, file, lang):
         h = re.sub(r'(property="og:title" content=")[^"]*(")', lambda m: m.group(1) + H.escape(t("meta.title", lang)) + m.group(2), h)
         h = re.sub(r'(property="og:description" content=")[^"]*(")', lambda m: m.group(1) + H.escape(og_desc) + m.group(2), h)
         h = re.sub(r'(property="og:image" content=")[^"]*(")', lambda m: m.group(1) + f"{BASE}/images/brand/og-image.jpg" + m.group(2), h)
+    elif file == "features.html":
+        for attribute, key in (
+            ('property="og:title" content="', "features.meta.title"),
+            ('property="og:description" content="', "features.meta.description"),
+            ('name="twitter:title" content="', "features.meta.title"),
+            ('name="twitter:description" content="', "features.meta.description"),
+        ):
+            h = re.sub(
+                rf'({re.escape(attribute)})[^"]*(")',
+                lambda m: m.group(1) + H.escape(t(key, lang) or "") + m.group(2),
+                h,
+            )
 
     h = re.sub(r"\s*<!-- seo:start -->.*?<!-- seo:end -->", "", h, flags=re.S)
     b = ["<!-- seo:start -->", f'<link rel="canonical" href="{url(file, lang)}">']
@@ -398,9 +415,13 @@ if CONTROLS_ONLY:
                 write(path, controls(read(path), file, lang, path))
     print("done: language and theme controls and browser theme colors")
 else:
-    FILES = [] if SEO_ONLY else ["index.html"] if HOME_ONLY else ["faq.html"] if FAQ_ONLY else ["privacy-app.html"] if PRIVACY_APP_ONLY else PAGES
+    FILES = [] if SEO_ONLY else ["index.html"] if HOME_ONLY else ["faq.html"] if FAQ_ONLY else ["features.html"] if FEATURES_ONLY else ["privacy-app.html"] if PRIVACY_APP_ONLY else PAGES
     for file in FILES:
-        src = read(".faq-template.html" if file == "faq.html" else file)
+        source = {
+            "faq.html": ".faq-template.html",
+            "features.html": ".features-template.html",
+        }.get(file, file)
+        src = read(source)
         for lang in (["de", "uk"] if HOME_ONLY else LANGS):
             write(output_path(file, lang), render(src, file, lang))
             if file in CLEAN_ROUTES:
@@ -418,7 +439,7 @@ if SEO_ONLY:
                 write(path, head(read(path), file, lang))
 
 # ---- clips: originals (*.mov) -> small web .mp4 + poster, and js/reels-manifest.js (see make_clips.py)
-if not (FAQ_ONLY or PRIVACY_APP_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):
+if not (FAQ_ONLY or FEATURES_ONLY or PRIVACY_APP_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):
     try:
         import make_clips
         make_clips.main()

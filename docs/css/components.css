@@ -50,7 +50,7 @@ a.btn:hover { transform: translateY(-1px); text-decoration: none; }
 .btn--soon { border-color: var(--text-3); border-style: dashed; }
 .btn-row { display: flex; flex-wrap: wrap; gap: var(--pad-2); }
 
-.site-header--faq .site-nav a[aria-current="page"] { color: var(--accent); }
+.site-nav a[aria-current="page"] { color: var(--accent); }
 
 /* ---------- Ruled headline: the lines of the logo, as writing paper ---------- */
 .ruled {
@@ -68,7 +68,7 @@ a.btn:hover { transform: translateY(-1px); text-decoration: none; }
 
 .feature { display: grid; gap: var(--pad-3); align-items: center; }
 .feature__text { display: grid; gap: var(--pad-2); align-content: center; }
-.feature__text h3 { font-size: var(--step-2); }
+.feature__text h2, .feature__text h3 { font-size: var(--step-2); }
 .feature__note { font-weight: 600; color: var(--accent); }
 @media (min-width: 820px) {
   /* image column never exceeds 44% of the width, so alternating screens can't touch sideways */

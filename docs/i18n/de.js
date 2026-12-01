@@ -2,6 +2,8 @@ window.Arkusch = window.Arkusch || {}; Arkusch.strings = Arkusch.strings || {};
 Arkusch.strings.de = {
   "meta.title": "Arkusch – die Datenbank für ernsthafte Pflanzensammler",
   "meta.description": "Arkusch ist eine Pflanzen-Sammlungs-App und Datenbank für leidenschaftliche Sammler. Katalogisiere deine Sammlung, erfasse Abstammung, Käufe und Verkäufe und importiere Daten aus Excel oder CSV.",
+  "features.meta.title": "Funktionen der Pflanzendatenbank für Sammler | Arkusch",
+  "features.meta.description": "Verwalte Pflanzen mit Fotos, Videos, eigenen Feldern, Abstammung, Standorten und GPS-Pins. Erfasse Ereignisse und Aufgaben auf iPhone, iPad und Mac.",
   "faq.title": "Häufig gestellte Fragen",
   "faq.description": "Antworten auf häufig gestellte Fragen zur Pflanzenverwaltungs-App Arkusch.",
   "faq.empty": "Noch keine Fragen vorhanden.",
