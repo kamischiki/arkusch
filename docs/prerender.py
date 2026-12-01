@@ -278,7 +278,7 @@ def local_assets(h, current_path):
     depth = len(os.path.dirname(current_path).split(os.sep)) if os.path.dirname(current_path) else 0
     prefix = "../" * depth
     return re.sub(
-        r'\b(src|href)="(images|css|js|i18n|fonts|videos)/',
+        r'\b(src|srcset|href)="(images|css|js|i18n|fonts|videos)/',
         lambda m: f'{m.group(1)}="{prefix}{m.group(2)}/',
         h,
     )
