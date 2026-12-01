@@ -1,6 +1,7 @@
 (function () {
   var list = document.querySelector("[data-faq-list]");
   if (!list) return;
+  var faqDataBase = new URL("../", document.currentScript.src);
 
   function appendInline(parent, text) {
     var tokens = String(text).split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g);
@@ -110,17 +111,15 @@
   }
 
   function load(lang) {
-    var localizedRoute = /\/(de|uk)\/faq\.html$/.test(location.pathname);
-    var prefix = localizedRoute ? "../" : "";
     var code = lang === "uk" ? "ua" : lang;
-    fetch(prefix + "FAQ_" + code + ".json", { cache: "no-store" })
+    fetch(new URL("FAQ_" + code + ".json", faqDataBase), { cache: "no-store" })
       .then(function (response) {
         if (!response.ok) throw new Error("FAQ data unavailable");
         return response.json();
       })
       .then(function (data) {
         if (code !== "en" && !hasItems(data)) {
-          return fetch(prefix + "FAQ_en.json", { cache: "no-store" })
+          return fetch(new URL("FAQ_en.json", faqDataBase), { cache: "no-store" })
             .then(function (response) {
               if (!response.ok) throw new Error("English FAQ data unavailable");
               return response.json();
@@ -129,7 +128,7 @@
         }
         render(data, lang);
       })
-      .catch(function () {});
+      .catch(function (error) { console.error("Could not load FAQ data.", error); });
   }
 
   document.addEventListener("arkusch:lang", function (event) { load(event.detail); });

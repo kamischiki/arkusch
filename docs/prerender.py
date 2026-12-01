@@ -9,6 +9,7 @@ What it does
 - index.html, privacy-*.html, imprint.html: English text written into the markup (JS still translates as before)
 - de/ and uk/: full static copies in German / Ukrainian, with hreflang + canonical tags
 - --controls-only: migrate language/theme controls and sync browser theme colors without rebuilding page bodies
+- FAQ pages are available under /faq/ and localized /de/faq/, /uk/faq/ routes; .html URLs remain compatible
 - App Store button gets its real href; Free/PRO lists are written out
 - imprint.html: noindex, and the e-mail is built by JS again (not plain text in the HTML)
 - sitemap.xml and robots.txt
@@ -18,6 +19,7 @@ What it does
 It is idempotent: running it twice gives the same result.
 """
 import html as H, json, os, re, sys
+from urllib.parse import urlsplit, urlunsplit
 
 if len(sys.argv) < 2:
     sys.exit(__doc__)
@@ -27,10 +29,12 @@ PRIVACY_APP_ONLY = "--privacy-app-only" in sys.argv[2:]
 SEO_ONLY = "--seo-only" in sys.argv[2:]
 HOME_ONLY = "--home-only" in sys.argv[2:]
 CONTROLS_ONLY = "--controls-only" in sys.argv[2:]
+FAQ_JS_VERSION = "20261201"
 os.chdir(os.path.dirname(os.path.abspath(__file__)))  # work in the site folder, wherever the command is run from
 LANGS = ["en", "de", "uk"]
 DIRS = {"en": "", "de": "de/", "uk": "uk/"}
 PAGES = ["index.html", "privacy-app.html", "privacy-site.html", "imprint.html", "faq.html"]
+CLEAN_ROUTES = {"faq.html": "faq/"}
 NOINDEX = {"imprint.html"}
 
 
@@ -83,8 +87,15 @@ URLS = {s: (re.search(s + r'\s*:\s*\{\s*url:\s*"([^"]*)"', cfg) or [None, ""])[1
 EMAIL = (re.search(r'contactEmail:\s*"([^"]*)"', cfg) or [None, ""])[1]
 
 
+def output_path(file, lang, clean=False):
+    if clean and file in CLEAN_ROUTES:
+        return DIRS[lang] + CLEAN_ROUTES[file] + "index.html"
+    return DIRS[lang] + file
+
+
 def url(file, lang):
-    return f"{BASE}/{DIRS[lang]}" + ("" if file == "index.html" else file)
+    route = "" if file == "index.html" else CLEAN_ROUTES.get(file, file)
+    return f"{BASE}/{DIRS[lang]}{route}"
 
 
 # ---- tag helpers -----------------------------------------------------------
@@ -103,24 +114,31 @@ def del_attr(tag, n):
     return re.sub(rf'\s{n}="[^"]*"', "", tag, count=1)
 
 
-def relative_url(file, current, target):
-    current_path = DIRS[current] + file
+def relative_page_url(target_file, target, current_path):
     current_dir = os.path.dirname(current_path) or "."
-    target_path = DIRS[target] + ("" if file == "index.html" else file)
-    if file == "index.html" and not target_path:
-        target_path = "./"
+    is_route = target_file == "index.html" or target_file in CLEAN_ROUTES
+    if target_file == "index.html":
+        target_path = DIRS[target].rstrip("/") or "."
+    elif target_file in CLEAN_ROUTES:
+        target_path = DIRS[target] + CLEAN_ROUTES[target_file].rstrip("/")
+    else:
+        target_path = DIRS[target] + target_file
     href = os.path.relpath(target_path, current_dir)
-    if file == "index.html" and target_path.endswith("/") and not href.endswith("/"):
-        href += "/"
+    if is_route:
+        href = "./" if href == "." else href.rstrip("/") + "/"
     return href
 
 
-def controls(h, file, lang):
+def relative_url(file, current, target, current_path=None):
+    return relative_page_url(file, target, current_path or output_path(file, current))
+
+
+def controls(h, file, lang, current_path=None):
     def language_link(m):
         attrs, choice, content = m.group(1), m.group(2), m.group(3)
         attrs = re.sub(r'\s+type="button"', "", attrs)
         attrs = re.sub(r'\s+aria-current="[^"]*"', "", attrs)
-        tag = set_attr(f"<a{attrs}>", "href", relative_url(file, lang, choice))
+        tag = set_attr(f"<a{attrs}>", "href", relative_url(file, lang, choice, current_path))
         if choice == lang:
             tag = set_attr(tag, "aria-current", "page")
         return tag + content + "</a>"
@@ -146,6 +164,29 @@ def controls(h, file, lang):
     if "</head>" not in h:
         raise ValueError(f"Cannot add theme-color metadata to {DIRS[lang]}{file}: missing </head>")
     return h.replace("</head>", "  " + "\n  ".join(theme_tags) + "\n</head>", 1)
+
+
+def local_page_links(h, lang, current_path):
+    def rewrite(m):
+        href = m.group(2)
+        parts = urlsplit(href)
+        target_file = os.path.basename(parts.path)
+        if parts.scheme or parts.netloc or parts.path.startswith("/") or target_file not in PAGES:
+            return m.group(0)
+        target = relative_page_url(target_file, lang, current_path)
+        return m.group(1) + urlunsplit(("", "", target, parts.query, parts.fragment)) + m.group(3)
+
+    return re.sub(r'(<a\b[^>]*\bhref=")([^"]+)(")', rewrite, h)
+
+
+def local_assets(h, current_path):
+    depth = len(os.path.dirname(current_path).split(os.sep)) if os.path.dirname(current_path) else 0
+    prefix = "../" * depth
+    return re.sub(
+        r'\b(src|href)="(images|css|js|i18n|fonts|videos)/',
+        lambda m: f'{m.group(1)}="{prefix}{m.group(2)}/',
+        h,
+    )
 
 
 # ---- steps -----------------------------------------------------------------
@@ -292,8 +333,9 @@ def head(h, file, lang):
     return h.replace("</head>", "  " + "\n  ".join(b) + "\n</head>", 1)
 
 
-def render(src, file, lang):
-    h = controls(src, file, lang)
+def render(src, file, lang, clean=False):
+    current_path = output_path(file, lang, clean)
+    h = controls(src, file, lang, current_path)
     if file == "imprint.html" and EMAIL:  # imprint: e-mail stays visible as plain text (legal requirement)
         h = re.sub(r'<a (?:data-email-link href="#"|href="mailto:[^"]+")></a>|<a href="mailto:[^"]+">[^<]*</a>',
                    f'<a href="mailto:{EMAIL}">{EMAIL}</a>', h)
@@ -332,32 +374,48 @@ def render(src, file, lang):
         lambda m: m.group(1) + m.group(2) + "?v=20261129" + m.group(3),
         h,
     )
+    h = re.sub(
+        r'(<script src=")([^"]*js/faq\.js)(")',
+        lambda m: m.group(1) + m.group(2) + f"?v={FAQ_JS_VERSION}" + m.group(3),
+        h,
+    )
     extra = "" if lang == "en" else f' data-page-lang="{lang}"'
     h = re.sub(r"<html[^>]*>", f'<html lang="{lang}"{extra}>', h, count=1)
-    if lang != "en":
-        h = re.sub(r'\b(src|href)="(images|css|js|i18n|fonts|videos)/', r'\1="../\2/', h)
+    h = local_page_links(h, lang, current_path)
+    h = local_assets(h, current_path)
     return h
 
 
 if CONTROLS_ONLY:
     for file in PAGES:
         for lang in LANGS:
-            path = DIRS[lang] + file
-            write(path, controls(read(path), file, lang))
+            paths = [output_path(file, lang)]
+            if file in CLEAN_ROUTES:
+                clean_path = output_path(file, lang, clean=True)
+                if os.path.exists(clean_path):
+                    paths.append(clean_path)
+            for path in paths:
+                write(path, controls(read(path), file, lang, path))
     print("done: language and theme controls and browser theme colors")
 else:
     FILES = [] if SEO_ONLY else ["index.html"] if HOME_ONLY else ["faq.html"] if FAQ_ONLY else ["privacy-app.html"] if PRIVACY_APP_ONLY else PAGES
     for file in FILES:
         src = read(".faq-template.html" if file == "faq.html" else file)
         for lang in (["de", "uk"] if HOME_ONLY else LANGS):
-            write(DIRS[lang] + file, render(src, file, lang))
+            write(output_path(file, lang), render(src, file, lang))
+            if file in CLEAN_ROUTES:
+                clean_path = output_path(file, lang, clean=True)
+                write(clean_path, render(src, file, lang, clean=True))
 
 # Rewrite generated page metadata without touching page bodies or running clip processing.
 if SEO_ONLY:
     for file in PAGES:
         for lang in LANGS:
-            path = DIRS[lang] + file
-            write(path, head(read(path), file, lang))
+            paths = [output_path(file, lang)]
+            if file in CLEAN_ROUTES:
+                paths.append(output_path(file, lang, clean=True))
+            for path in paths:
+                write(path, head(read(path), file, lang))
 
 # ---- clips: originals (*.mov) -> small web .mp4 + poster, and js/reels-manifest.js (see make_clips.py)
 if not (FAQ_ONLY or PRIVACY_APP_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):

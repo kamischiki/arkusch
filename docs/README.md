@@ -10,6 +10,7 @@ imprint.html        Impressum (name, address, arkusch e-mail)
 privacy-app.html    privacy policy of the app (text mirrors the in-app policy)
 privacy-site.html   privacy policy of this website
 faq.html            frequently asked questions (content in FAQ_en/de/ua.json)
+faq/index.html      clean FAQ route; faq.html remains available for compatibility
 css/
   tokens.css        colours, radii, spacing, type scale, copied from AppTheme.swift
   base.css          reset, typography, focus styles, skip link
@@ -39,7 +40,7 @@ videos/             put your reel .mp4 files here
 - **Free vs PRO:** open `js/plans.js` and change a feature's `tier` between `"free"` and `"pro"` (or reorder the lines). Titles and descriptions are in `i18n/*.js` under `pl.<key>.t` and `.d`. The two feature rows marked PRO in `index.html` carry a `badge`; keep them in sync.
 - **Contact e-mail:** `contactEmail` in `js/config.js` (used by "Write me", the footer and the privacy pages; the Impressum shows it as plain text on purpose). Set `imprintUrl` only if you want the footer to point elsewhere than `imprint.html`.
 - **Privacy pages:** text lives in `i18n/legal-*.js`. Keep the app privacy policy in sync with the app, then run `python3 docs/prerender.py https://arkusch.kamischiki.de --privacy-app-only` to update only its crawlable language pages.
-- **FAQ:** edit `FAQ_en.json`, `FAQ_de.json` and `FAQ_ua.json`. Add `sections` with a `title` and an `items` array of `question` and `answer` strings. Answers support `**bold**`, `*italic*`, `` `code` ``, paragraphs and `- ` bullet lines. The `/uk/` page reads `FAQ_ua.json`; empty German or Ukrainian data falls back to English. After editing any FAQ JSON, run `python3 docs/prerender.py https://arkusch.kamischiki.de --faq-only` from the repository root. This regenerates EN, DE and UK FAQ pages and refreshes the multilingual sitemap for crawlers.
+- **FAQ:** edit `FAQ_en.json`, `FAQ_de.json` and `FAQ_ua.json`. Add `sections` with a `title` and an `items` array of `question` and `answer` strings. Answers support `**bold**`, `*italic*`, `` `code` ``, paragraphs and `- ` bullet lines. The `/uk/` page reads `FAQ_ua.json`; empty German or Ukrainian data falls back to English. After editing any FAQ JSON, run `python3 docs/prerender.py https://arkusch.kamischiki.de --faq-only` from the repository root. This regenerates `/faq/`, `/de/faq/` and `/uk/faq/` alongside the compatible `.html` URLs, and refreshes the multilingual sitemap.
 - **Localized homepages:** after changing shared homepage markup or translations, run `python3 docs/prerender.py https://arkusch.kamischiki.de --home-only` to rebuild only the German and Ukrainian homepage copies from `index.html` and `i18n/de.js` / `i18n/uk.js`.
 - **Canonical domain:** if you change the public domain, run `python3 docs/prerender.py https://arkusch.kamischiki.de --seo-only` to refresh canonical URLs, `og:url`, hreflang, sitemap and robots metadata without rebuilding page bodies or clips.
 - **Language/theme controls:** after changing the static language links or system color-scheme support, run `python3 docs/prerender.py https://arkusch.kamischiki.de --controls-only` to migrate the controls on existing pages without rebuilding their content or clips.
