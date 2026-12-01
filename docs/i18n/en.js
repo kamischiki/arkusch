@@ -6,6 +6,8 @@ Arkusch.strings.en = {
   "features.meta.description": "Manage plant records with photos, video notes, custom fields, lineage, locations and GPS pins. Log events and tasks on iPhone, iPad and Mac.",
   "data-ownership.meta.title": "Plant Collection Data & Backups for Collectors | Arkusch",
   "data-ownership.meta.description": "Keep collection records offline, track purchases and cutting sales, import or export CSV, and choose local folder backups or optional private iCloud sync.",
+  "pricing.meta.title": "Plant App Pricing for Collectors: Free vs. PRO | Arkusch",
+  "pricing.meta.description": "Free includes unlimited plants. Try PRO on your first 50, then unlock it once. Arkusch is a plant database, not a generic watering-reminder app.",
   "faq.title": "Frequently asked questions",
   "faq.description": "Answers to frequently asked questions about the Arkusch plant collection app.",
   "faq.empty": "No questions yet.",

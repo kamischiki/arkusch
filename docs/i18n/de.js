@@ -6,6 +6,8 @@ Arkusch.strings.de = {
   "features.meta.description": "Verwalte Pflanzen mit Fotos, Videos, eigenen Feldern, Abstammung, Standorten und GPS-Pins. Erfasse Ereignisse und Aufgaben auf iPhone, iPad und Mac.",
   "data-ownership.meta.title": "Sammlungsdaten & Backups für Pflanzensammler | Arkusch",
   "data-ownership.meta.description": "Verwalte Pflanzendaten offline, erfasse Käufe und Stecklingsverkäufe, nutze CSV-Import und -Export, lokale Backups und optionale iCloud-Synchronisierung.",
+  "pricing.meta.title": "Preise der Pflanzen-App für Sammler: Gratis & PRO | Arkusch",
+  "pricing.meta.description": "Gratis enthält unbegrenzt Pflanzen. Teste PRO an den ersten 50 und schalte es einmalig frei. Arkusch ist eine Datenbank, keine App für Gießerinnerungen.",
   "faq.title": "Häufig gestellte Fragen",
   "faq.description": "Antworten auf häufig gestellte Fragen zur Pflanzenverwaltungs-App Arkusch.",
   "faq.empty": "Noch keine Fragen vorhanden.",

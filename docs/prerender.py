@@ -11,7 +11,8 @@ What it does
 - --controls-only: migrate language/theme controls and sync browser theme colors without rebuilding page bodies
 - --features-only: rebuild only the localized Features pages
 - --data-ownership-only: rebuild only the localized data ownership pages
-- Features, data ownership, and FAQ pages have clean localized routes; their .html URLs remain compatible
+- --pricing-only: rebuild only the localized Pricing pages
+- Features, data ownership, pricing, and FAQ pages have clean localized routes; their .html URLs remain compatible
 - App Store button gets its real href; Free/PRO lists are written out
 - imprint.html: noindex, and the e-mail is built by JS again (not plain text in the HTML)
 - sitemap.xml and robots.txt
@@ -29,6 +30,7 @@ BASE = sys.argv[1].rstrip("/")
 FAQ_ONLY = "--faq-only" in sys.argv[2:]
 FEATURES_ONLY = "--features-only" in sys.argv[2:]
 DATA_OWNERSHIP_ONLY = "--data-ownership-only" in sys.argv[2:]
+PRICING_ONLY = "--pricing-only" in sys.argv[2:]
 PRIVACY_APP_ONLY = "--privacy-app-only" in sys.argv[2:]
 SEO_ONLY = "--seo-only" in sys.argv[2:]
 HOME_ONLY = "--home-only" in sys.argv[2:]
@@ -37,8 +39,8 @@ FAQ_JS_VERSION = "20261201"
 os.chdir(os.path.dirname(os.path.abspath(__file__)))  # work in the site folder, wherever the command is run from
 LANGS = ["en", "de", "uk"]
 DIRS = {"en": "", "de": "de/", "uk": "uk/"}
-PAGES = ["index.html", "features.html", "data-ownership.html", "privacy-app.html", "privacy-site.html", "imprint.html", "faq.html"]
-CLEAN_ROUTES = {"features.html": "features/", "data-ownership.html": "data-ownership/", "faq.html": "faq/"}
+PAGES = ["index.html", "features.html", "data-ownership.html", "pricing.html", "privacy-app.html", "privacy-site.html", "imprint.html", "faq.html"]
+CLEAN_ROUTES = {"features.html": "features/", "data-ownership.html": "data-ownership/", "pricing.html": "pricing/", "faq.html": "faq/"}
 NOINDEX = {"imprint.html"}
 
 
@@ -338,6 +340,7 @@ def head(h, file, lang):
         "faq.html": "faq.description",
         "features.html": "features.meta.description",
         "data-ownership.html": "data-ownership.meta.description",
+        "pricing.html": "pricing.meta.description",
     }.get(file, "meta.description")
     h = re.sub(r'(<meta name="description" content=")[^"]*(")',
                lambda m: m.group(1) + H.escape(t(description_key, lang) or "") + m.group(2), h)
@@ -364,6 +367,18 @@ def head(h, file, lang):
             ('property="og:description" content="', "data-ownership.meta.description"),
             ('name="twitter:title" content="', "data-ownership.meta.title"),
             ('name="twitter:description" content="', "data-ownership.meta.description"),
+        ):
+            h = re.sub(
+                rf'({re.escape(attribute)})[^"]*(")',
+                lambda m: m.group(1) + H.escape(t(key, lang) or "") + m.group(2),
+                h,
+            )
+    elif file == "pricing.html":
+        for attribute, key in (
+            ('property="og:title" content="', "pricing.meta.title"),
+            ('property="og:description" content="', "pricing.meta.description"),
+            ('name="twitter:title" content="', "pricing.meta.title"),
+            ('name="twitter:description" content="', "pricing.meta.description"),
         ):
             h = re.sub(
                 rf'({re.escape(attribute)})[^"]*(")',
@@ -404,6 +419,7 @@ def render(src, file, lang, clean=False):
                    f'<a href="mailto:{EMAIL}">{EMAIL}</a>', h)
     if file == "index.html":
         h = fix_to_top(h)
+    if file in ("index.html", "pricing.html"):
         h = plans(h)
     if file == "faq.html":
         code = "ua" if lang == "uk" else lang
@@ -435,6 +451,12 @@ def render(src, file, lang, clean=False):
             h,
             count=1,
             flags=re.S,
+        )
+        h = re.sub(
+            r'(<a href=")index\.html#plans(" data-i18n="nav\.plans")',
+            r'\1pricing.html\2',
+            h,
+            count=1,
         )
     if file == "data-ownership.html":
         if not re.search(r'<!-- data-ownership-content:start -->.*?<!-- data-ownership-content:end -->', h, flags=re.S):
@@ -478,12 +500,13 @@ if CONTROLS_ONLY:
                 write(path, controls(read(path), file, lang, path))
     print("done: language and theme controls and browser theme colors")
 else:
-    FILES = [] if SEO_ONLY else ["index.html"] if HOME_ONLY else ["faq.html"] if FAQ_ONLY else ["features.html"] if FEATURES_ONLY else ["data-ownership.html"] if DATA_OWNERSHIP_ONLY else ["privacy-app.html"] if PRIVACY_APP_ONLY else PAGES
+    FILES = [] if SEO_ONLY else ["index.html"] if HOME_ONLY else ["faq.html"] if FAQ_ONLY else ["features.html"] if FEATURES_ONLY else ["data-ownership.html"] if DATA_OWNERSHIP_ONLY else ["pricing.html"] if PRICING_ONLY else ["privacy-app.html"] if PRIVACY_APP_ONLY else PAGES
     for file in FILES:
         source = {
             "faq.html": ".faq-template.html",
             "features.html": ".features-template.html",
             "data-ownership.html": ".data-ownership-template.html",
+            "pricing.html": ".pricing-template.html",
         }.get(file, file)
         src = read(source)
         for lang in (["de", "uk"] if HOME_ONLY else LANGS):
@@ -503,7 +526,7 @@ if SEO_ONLY:
                 write(path, head(read(path), file, lang))
 
 # ---- clips: originals (*.mov) -> small web .mp4 + poster, and js/reels-manifest.js (see make_clips.py)
-if not (FAQ_ONLY or FEATURES_ONLY or DATA_OWNERSHIP_ONLY or PRIVACY_APP_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):
+if not (FAQ_ONLY or FEATURES_ONLY or DATA_OWNERSHIP_ONLY or PRICING_ONLY or PRIVACY_APP_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):
     try:
         import make_clips
         make_clips.main()
