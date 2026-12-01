@@ -683,7 +683,7 @@ def render(src, file, lang, clean=False):
             h = re.sub(r'(<!-- faq-content:start -->).*?(<!-- faq-content:end -->)',
                        lambda m: m.group(1) + "\n          " + "\n          ".join(topics) + "\n          " + m.group(2), h, count=1, flags=re.S)
         h = re.sub(
-            r'(<a\b[^>]*data-i18n="nav\.features"[^>]*>.*?</a>)',
+            r'(<a\b[^>]*data-i18n="nav\.plans"[^>]*>.*?</a>)',
             r'\1\n        <a href="data-ownership.html" data-i18n="nav.data">Data &amp; backups</a>',
             h,
             count=1,
