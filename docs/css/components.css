@@ -80,6 +80,7 @@ a.btn:hover { transform: translateY(-1px); text-decoration: none; }
 /* ---------- Ruled columns (also-included, principles) ---------- */
 .columns { display: grid; gap: var(--pad-3) clamp(24px, 4vw, 56px); }
 .columns > li { display: grid; gap: var(--pad-1); align-content: start; padding-top: var(--pad-2); border-top: 3px solid var(--rule); }
+.columns > li .why__card-title { font-size: var(--step-1); }
 @media (min-width: 820px) { .columns { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* ---------- Social proof clip + links ---------- */

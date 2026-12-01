@@ -8,6 +8,8 @@ Arkusch.strings.de = {
   "data-ownership.meta.description": "Verwalte Pflanzendaten offline, erfasse Käufe und Stecklingsverkäufe, nutze CSV-Import und -Export, lokale Backups und optionale iCloud-Synchronisierung.",
   "pricing.meta.title": "Preise der Pflanzen-App für Sammler: Gratis & PRO | Arkusch",
   "pricing.meta.description": "Gratis enthält unbegrenzt Pflanzen. Teste PRO an den ersten 50 und schalte es einmalig frei. Arkusch ist eine Datenbank, keine App für Gießerinnerungen.",
+  "why.meta.title": "Warum Arkusch? Pflanzendatenbank für Sammler | Arkusch",
+  "why.meta.description": "Der flexible Pflanzenkatalog für Sammler: Halte Video-Notizen, Käufe und Verkäufe fest und übernimm bestehende Sammlungen per CSV aus Excel.",
   "faq.title": "Häufig gestellte Fragen",
   "faq.description": "Antworten auf häufig gestellte Fragen zur Pflanzenverwaltungs-App Arkusch.",
   "faq.empty": "Noch keine Fragen vorhanden.",

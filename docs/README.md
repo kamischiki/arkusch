@@ -16,6 +16,8 @@ data-ownership/index.html clean data ownership route; data-ownership.html remain
 .data-ownership-template.html source markup for generated data ownership pages
 pricing/index.html clean Pricing route; pricing.html remains available for compatibility
 .pricing-template.html source markup for generated Pricing pages
+why-arkusch/index.html clean Why Arkusch route; why-arkusch.html remains available for compatibility
+.why-arkusch-template.html source markup for generated Why Arkusch pages
 privacy-app/          clean app privacy route; privacy-app.html remains available for compatibility
 privacy-site/         clean website privacy route; privacy-site.html remains available for compatibility
 faq/index.html      clean FAQ route; faq.html remains available for compatibility
@@ -52,6 +54,7 @@ videos/             put your reel .mp4 files here
 - **Features page:** edit `.features-template.html` for structure and the existing shared `f1.*` through `f5.*` and `pl.fields.*` strings in `i18n/*.js` for copy. Run `python3 docs/prerender.py https://arkusch.kamischiki.de --features-only` to rebuild `/features/`, `/de/features/` and `/uk/features/` plus their compatible `.html` URLs.
 - **Data and backups page:** its sections reuse the `data-ownership` and `finances` topics in `FAQ_en.json`, `FAQ_de.json` and `FAQ_ua.json`. Edit `.data-ownership-template.html` for structure, and run `python3 docs/prerender.py https://arkusch.kamischiki.de --data-ownership-only` to rebuild `/data-ownership/`, `/de/data-ownership/` and `/uk/data-ownership/` plus their compatible `.html` URLs.
 - **Pricing page:** edit `.pricing-template.html` for structure. Plan lists are generated from `js/plans.js` and localized `pl.*` strings; the comparison reuses the existing `why.*` copy. Run `python3 docs/prerender.py https://arkusch.kamischiki.de --pricing-only` to rebuild `/pricing/`, `/de/pricing/` and `/uk/pricing/` plus their compatible `.html` URLs.
+- **Why Arkusch page:** edit `.why-arkusch-template.html` for structure and reuse `why.*` strings in `i18n/*.js`. Run `python3 docs/prerender.py https://arkusch.kamischiki.de --why-only` to rebuild `/why-arkusch/`, `/de/why-arkusch/` and `/uk/why-arkusch/` plus their compatible `.html` URLs.
 - **Privacy pages:** edit `privacy-app.html` and `privacy-site.html` for structure, and `i18n/legal-*.js` for translated copy. Run `python3 docs/prerender.py https://arkusch.kamischiki.de --privacy-only` to rebuild both policies in all three languages, including their clean routes and compatible `.html` URLs.
 - **Localized homepages:** after changing shared homepage markup or translations, run `python3 docs/prerender.py https://arkusch.kamischiki.de --home-only` to rebuild only the German and Ukrainian homepage copies from `index.html` and `i18n/de.js` / `i18n/uk.js`.
 - **Canonical domain:** if you change the public domain, run `python3 docs/prerender.py https://arkusch.kamischiki.de --seo-only` to refresh canonical URLs, `og:url`, hreflang, sitemap and robots metadata without rebuilding page bodies or clips.

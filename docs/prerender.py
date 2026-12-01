@@ -13,7 +13,8 @@ What it does
 - --data-ownership-only: rebuild only the localized data ownership pages
 - --pricing-only: rebuild only the localized Pricing pages
 - --privacy-only: rebuild only the localized app and website privacy pages
-- Features, data ownership, pricing, privacy, and FAQ pages have clean localized routes; their .html URLs remain compatible
+- --why-only: rebuild only the localized Why Arkusch page
+- Features, data ownership, pricing, privacy, Why Arkusch, and FAQ pages have clean localized routes; their .html URLs remain compatible
 - App Store button gets its real href; Free/PRO lists are written out
 - imprint.html: noindex, and the e-mail is built by JS again (not plain text in the HTML)
 - sitemap.xml and robots.txt
@@ -34,6 +35,7 @@ DATA_OWNERSHIP_ONLY = "--data-ownership-only" in sys.argv[2:]
 PRICING_ONLY = "--pricing-only" in sys.argv[2:]
 PRIVACY_ONLY = "--privacy-only" in sys.argv[2:]
 PRIVACY_APP_ONLY = "--privacy-app-only" in sys.argv[2:]
+WHY_ONLY = "--why-only" in sys.argv[2:]
 SEO_ONLY = "--seo-only" in sys.argv[2:]
 HOME_ONLY = "--home-only" in sys.argv[2:]
 CONTROLS_ONLY = "--controls-only" in sys.argv[2:]
@@ -41,8 +43,9 @@ FAQ_JS_VERSION = "20261201"
 os.chdir(os.path.dirname(os.path.abspath(__file__)))  # work in the site folder, wherever the command is run from
 LANGS = ["en", "de", "uk"]
 DIRS = {"en": "", "de": "de/", "uk": "uk/"}
-PAGES = ["index.html", "features.html", "data-ownership.html", "pricing.html", "privacy-app.html", "privacy-site.html", "imprint.html", "faq.html"]
+PAGES = ["index.html", "why-arkusch.html", "features.html", "data-ownership.html", "pricing.html", "privacy-app.html", "privacy-site.html", "imprint.html", "faq.html"]
 CLEAN_ROUTES = {
+    "why-arkusch.html": "why-arkusch/",
     "features.html": "features/",
     "data-ownership.html": "data-ownership/",
     "pricing.html": "pricing/",
@@ -364,6 +367,7 @@ def head(h, file, lang):
     h = re.sub(r"<title>.*?</title>", lambda m: f"<title>{H.escape(t(key, lang), quote=False)}</title>", h, flags=re.S)
     description_key = {
         "faq.html": "faq.description",
+        "why-arkusch.html": "why.meta.description",
         "features.html": "features.meta.description",
         "data-ownership.html": "data-ownership.meta.description",
         "pricing.html": "pricing.meta.description",
@@ -405,6 +409,18 @@ def head(h, file, lang):
             ('property="og:description" content="', "pricing.meta.description"),
             ('name="twitter:title" content="', "pricing.meta.title"),
             ('name="twitter:description" content="', "pricing.meta.description"),
+        ):
+            h = re.sub(
+                rf'({re.escape(attribute)})[^"]*(")',
+                lambda m: m.group(1) + H.escape(t(key, lang) or "") + m.group(2),
+                h,
+            )
+    elif file == "why-arkusch.html":
+        for attribute, key in (
+            ('property="og:title" content="', "why.meta.title"),
+            ('property="og:description" content="', "why.meta.description"),
+            ('name="twitter:title" content="', "why.meta.title"),
+            ('name="twitter:description" content="', "why.meta.description"),
         ):
             h = re.sub(
                 rf'({re.escape(attribute)})[^"]*(")',
@@ -484,6 +500,12 @@ def render(src, file, lang, clean=False):
             h,
             count=1,
         )
+        h = re.sub(
+            r'(<a href=")[^"]*#why(" data-i18n="nav\.why")',
+            r'\1why-arkusch.html\2',
+            h,
+            count=1,
+        )
     if file == "data-ownership.html":
         if not re.search(r'<!-- data-ownership-content:start -->.*?<!-- data-ownership-content:end -->', h, flags=re.S):
             raise ValueError(f"Missing data ownership content markers in {current_path}")
@@ -538,6 +560,8 @@ else:
         FILES = ["data-ownership.html"]
     elif PRICING_ONLY:
         FILES = ["pricing.html"]
+    elif WHY_ONLY:
+        FILES = ["why-arkusch.html"]
     elif PRIVACY_ONLY:
         FILES = ["privacy-app.html", "privacy-site.html"]
     elif PRIVACY_APP_ONLY:
@@ -550,6 +574,7 @@ else:
             "features.html": ".features-template.html",
             "data-ownership.html": ".data-ownership-template.html",
             "pricing.html": ".pricing-template.html",
+            "why-arkusch.html": ".why-arkusch-template.html",
         }.get(file, file)
         src = read(source)
         for lang in (["de", "uk"] if HOME_ONLY else LANGS):
@@ -569,7 +594,7 @@ if SEO_ONLY:
                 write(path, head(read(path), file, lang))
 
 # ---- clips: originals (*.mov) -> small web .mp4 + poster, and js/reels-manifest.js (see make_clips.py)
-if not (FAQ_ONLY or FEATURES_ONLY or DATA_OWNERSHIP_ONLY or PRICING_ONLY or PRIVACY_ONLY or PRIVACY_APP_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):
+if not (FAQ_ONLY or FEATURES_ONLY or DATA_OWNERSHIP_ONLY or PRICING_ONLY or PRIVACY_ONLY or PRIVACY_APP_ONLY or WHY_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):
     try:
         import make_clips
         make_clips.main()
