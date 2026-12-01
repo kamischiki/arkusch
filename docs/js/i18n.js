@@ -3,22 +3,12 @@
    data-i18n-alt="key"    -> alt attribute
    data-i18n-aria="key"   -> aria-label attribute                                   */
 (function () {
-  var KEY = "arkusch-lang", LANGS = ["en", "de", "uk"];
+  var LANGS = ["en", "de", "uk"];
   var A = (window.Arkusch = window.Arkusch || {});
 
   function detect() {
-    var fixed = document.documentElement.getAttribute("data-page-lang");
-    if (fixed && LANGS.indexOf(fixed) > -1) return fixed;   // static /de/ and /uk/ pages
-    var saved = null;
-    try { saved = localStorage.getItem(KEY); } catch (e) {}
-    if (LANGS.indexOf(saved) > -1) return saved;
-    var prefs = navigator.languages || [navigator.language || "en"];
-    for (var i = 0; i < prefs.length; i++) {
-      var code = String(prefs[i]).slice(0, 2).toLowerCase();
-      if (code === "ua") code = "uk";
-      if (LANGS.indexOf(code) > -1) return code;
-    }
-    return "en";
+    var lang = document.documentElement.getAttribute("lang");
+    return LANGS.indexOf(lang) > -1 ? lang : "en";
   }
 
   function t(key, lang) {
@@ -36,23 +26,14 @@
     var d = document.querySelector('meta[name="description"]');
     if (d) d.content = t("meta.description");
     document.querySelectorAll("[data-lang-choice]").forEach(function (b) {
-      b.setAttribute("aria-pressed", String(b.dataset.langChoice === lang));
+      if (b.dataset.langChoice === lang) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
     });
     document.dispatchEvent(new CustomEvent("arkusch:lang", { detail: lang }));
   }
 
   A.i18n = {
     lang: "en", t: t, apply: apply,
-    set: function (lang) {
-      try { localStorage.setItem(KEY, lang); } catch (e) {}
-      var fixed = document.documentElement.getAttribute("data-page-lang");
-      if (fixed && fixed !== lang) {   // static language pages: go to the matching page
-        var file = location.pathname.split("/").pop() || "index.html";
-        location.href = (lang === "en" ? "../" : "../" + lang + "/") + file + location.hash;
-        return;
-      }
-      apply(lang);
-    },
     init: function () { apply(detect()); }
   };
 })();

@@ -33,8 +33,12 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .skip-link:focus { top: var(--pad-2); }
 
-/* Logo art comes in two colours; show the one that fits the theme. */
-:root[data-theme="dark"] .on-light, :root:not([data-theme="dark"]) .on-dark { display: none; }
+/* Logo art comes in two colours; follow the device color scheme. */
+.on-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .on-light { display: none; }
+  .on-dark { display: block; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

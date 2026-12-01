@@ -8,6 +8,7 @@ Run it (from any folder; it works in the folder it sits in) (re-run after every 
 What it does
 - index.html, privacy-*.html, imprint.html: English text written into the markup (JS still translates as before)
 - de/ and uk/: full static copies in German / Ukrainian, with hreflang + canonical tags
+- --controls-only: migrate existing language and theme controls without rebuilding page bodies
 - App Store button gets its real href; Free/PRO lists are written out
 - imprint.html: noindex, and the e-mail is built by JS again (not plain text in the HTML)
 - sitemap.xml and robots.txt
@@ -25,6 +26,7 @@ FAQ_ONLY = "--faq-only" in sys.argv[2:]
 PRIVACY_APP_ONLY = "--privacy-app-only" in sys.argv[2:]
 SEO_ONLY = "--seo-only" in sys.argv[2:]
 HOME_ONLY = "--home-only" in sys.argv[2:]
+CONTROLS_ONLY = "--controls-only" in sys.argv[2:]
 os.chdir(os.path.dirname(os.path.abspath(__file__)))  # work in the site folder, wherever the command is run from
 LANGS = ["en", "de", "uk"]
 DIRS = {"en": "", "de": "de/", "uk": "uk/"}
@@ -86,6 +88,43 @@ def set_attr(tag, n, v):
 
 def del_attr(tag, n):
     return re.sub(rf'\s{n}="[^"]*"', "", tag, count=1)
+
+
+def relative_url(file, current, target):
+    current_path = DIRS[current] + file
+    current_dir = os.path.dirname(current_path) or "."
+    target_path = DIRS[target] + ("" if file == "index.html" else file)
+    if file == "index.html" and not target_path:
+        target_path = "./"
+    href = os.path.relpath(target_path, current_dir)
+    if file == "index.html" and target_path.endswith("/") and not href.endswith("/"):
+        href += "/"
+    return href
+
+
+def controls(h, file, lang):
+    def language_link(m):
+        attrs, choice, content = m.group(1), m.group(2), m.group(3)
+        attrs = re.sub(r'\s+type="button"', "", attrs)
+        attrs = re.sub(r'\s+aria-current="[^"]*"', "", attrs)
+        tag = set_attr(f"<a{attrs}>", "href", relative_url(file, lang, choice))
+        if choice == lang:
+            tag = set_attr(tag, "aria-current", "page")
+        return tag + content + "</a>"
+
+    h = re.sub(
+        r'<(?:button|a)\b([^>]*\bdata-lang-choice="(en|de|uk)"[^>]*)>(.*?)</(?:button|a)>',
+        language_link,
+        h,
+        flags=re.S,
+    )
+    h = re.sub(
+        r'\s*<div\b[^>]*data-i18n-aria="theme\.label"[^>]*>.*?</div>',
+        "",
+        h,
+        flags=re.S,
+    )
+    return re.sub(r'\s*<script src="(?:\.\./)?js/theme\.js"></script>', "", h)
 
 
 # ---- steps -----------------------------------------------------------------
@@ -233,7 +272,7 @@ def head(h, file, lang):
 
 
 def render(src, file, lang):
-    h = src
+    h = controls(src, file, lang)
     if file == "imprint.html" and EMAIL:  # imprint: e-mail stays visible as plain text (legal requirement)
         h = re.sub(r'<a (?:data-email-link href="#"|href="mailto:[^"]+")></a>|<a href="mailto:[^"]+">[^<]*</a>',
                    f'<a href="mailto:{EMAIL}">{EMAIL}</a>', h)
@@ -279,11 +318,18 @@ def render(src, file, lang):
     return h
 
 
-FILES = [] if SEO_ONLY else ["index.html"] if HOME_ONLY else ["faq.html"] if FAQ_ONLY else ["privacy-app.html"] if PRIVACY_APP_ONLY else PAGES
-for file in FILES:
-    src = read(".faq-template.html" if file == "faq.html" else file)
-    for lang in (["de", "uk"] if HOME_ONLY else LANGS):
-        write(DIRS[lang] + file, render(src, file, lang))
+if CONTROLS_ONLY:
+    for file in PAGES:
+        for lang in LANGS:
+            path = DIRS[lang] + file
+            write(path, controls(read(path), file, lang))
+    print("done: language and theme controls")
+else:
+    FILES = [] if SEO_ONLY else ["index.html"] if HOME_ONLY else ["faq.html"] if FAQ_ONLY else ["privacy-app.html"] if PRIVACY_APP_ONLY else PAGES
+    for file in FILES:
+        src = read(".faq-template.html" if file == "faq.html" else file)
+        for lang in (["de", "uk"] if HOME_ONLY else LANGS):
+            write(DIRS[lang] + file, render(src, file, lang))
 
 # Rewrite generated page metadata without touching page bodies or running clip processing.
 if SEO_ONLY:
@@ -293,21 +339,22 @@ if SEO_ONLY:
             write(path, head(read(path), file, lang))
 
 # ---- clips: originals (*.mov) -> small web .mp4 + poster, and js/reels-manifest.js (see make_clips.py)
-if not (FAQ_ONLY or PRIVACY_APP_ONLY or SEO_ONLY or HOME_ONLY):
+if not (FAQ_ONLY or PRIVACY_APP_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):
     try:
         import make_clips
         make_clips.main()
     except ImportError:
         print("make_clips.py not found next to prerender.py - clip list not updated")
 
-rows = []
-for file in (p for p in PAGES if p not in NOINDEX):
-    for lang in LANGS:
-        alts = "".join(f'<xhtml:link rel="alternate" hreflang="{a}" href="{url(file, a)}"/>' for a in LANGS)
-        alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{url(file, "en")}"/>'
-        rows.append(f"  <url><loc>{url(file, lang)}</loc>{alts}</url>")
-write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
-      + "\n".join(rows) + "\n</urlset>\n")
-write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
-print("done:", ", ".join(FILES) if FILES else "SEO metadata", "+ localized pages, sitemap.xml robots.txt")
+if not CONTROLS_ONLY:
+    rows = []
+    for file in (p for p in PAGES if p not in NOINDEX):
+        for lang in LANGS:
+            alts = "".join(f'<xhtml:link rel="alternate" hreflang="{a}" href="{url(file, a)}"/>' for a in LANGS)
+            alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{url(file, "en")}"/>'
+            rows.append(f"  <url><loc>{url(file, lang)}</loc>{alts}</url>")
+    write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+          + "\n".join(rows) + "\n</urlset>\n")
+    write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
+    print("done:", ", ".join(FILES) if FILES else "SEO metadata", "+ localized pages, sitemap.xml robots.txt")

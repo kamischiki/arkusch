@@ -22,12 +22,12 @@
 
 /* Segmented switches (language, Outdoor / Indoor) */
 .switch { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
-.switch button {
+.switch a {
   display: inline-flex; align-items: center; gap: 6px; min-height: 36px; min-width: 40px; padding: 0 12px;
-  font: inherit; font-size: var(--step--1); font-weight: 600; color: var(--text-2);
-  background: transparent; border: 0; border-radius: 999px; cursor: pointer; justify-content: center;
+  font: inherit; font-size: var(--step--1); font-weight: 600; color: var(--text-2); text-decoration: none;
+  background: transparent; border: 0; border-radius: 999px; justify-content: center;
 }
-.switch button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.switch a[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
 .switch svg { width: 18px; height: 18px; flex: none; }
 .header-controls { display: flex; gap: var(--pad-3); flex-wrap: nowrap; justify-content: flex-end; }
 /* Keep the controls on the top row while the section nav scrolls below. */
@@ -35,7 +35,7 @@
   .site-header__inner { gap: var(--pad-1); }
   .header-controls { gap: 12px; }
   .brand span { display: none; }
-  .switch button { min-width: 34px; padding: 0 9px; }
+  .switch a { min-width: 34px; padding: 0 9px; }
 }
 
 /* ---------- Buttons ---------- */

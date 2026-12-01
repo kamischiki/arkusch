@@ -35,17 +35,19 @@
   --step-4: clamp(1.75rem, 1rem + 2.2vw, 2.5rem);
 }
 
-:root[data-theme="dark"] {
-  /* Indoor (dark) */
-  --bg: #0E0A06;            /* backgroundDark, coffee bean */
-  --surface: #181711;       /* listBackgroundDark */
-  --text: #EFE8E6;          /* textPrimaryDark */
-  --text-2: #D6D6D6;
-  --text-3: #B8B8B8;
-  --accent: #74AD48;        /* primaryAccentDark */
-  --on-accent: #0E0A06;
-  --green: #74AD48;
-  --border: rgba(255, 255, 255, 0.10);
-  --shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
-  --rule: rgba(116, 173, 72, 0.32);
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Indoor (dark) */
+    --bg: #0E0A06;            /* backgroundDark, coffee bean */
+    --surface: #181711;       /* listBackgroundDark */
+    --text: #EFE8E6;          /* textPrimaryDark */
+    --text-2: #D6D6D6;
+    --text-3: #B8B8B8;
+    --accent: #74AD48;        /* primaryAccentDark */
+    --on-accent: #0E0A06;
+    --green: #74AD48;
+    --border: rgba(255, 255, 255, 0.10);
+    --shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+    --rule: rgba(116, 173, 72, 0.32);
+  }
 }

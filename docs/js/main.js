@@ -8,23 +8,9 @@ document.addEventListener("DOMContentLoaded", function () {
   // 2. Free / PRO lists (built before translation so the new elements get their text)
   if (A.plans) A.plans.init();
 
-  // 3. Language
-  document.querySelectorAll("[data-lang-choice]").forEach(function (b) {
-    b.addEventListener("click", function () { A.i18n.set(b.dataset.langChoice); });
-  });
+  // 3. Language content follows the static route's <html lang>.
   A.i18n.init();
 
-  // 4. Clips (need the active language for captions)
+  // 4. Clips (need the route language for captions)
   if (A.reels) A.reels.init();
-
-  // 5. Outdoor / Indoor
-  function syncTheme() {
-    document.querySelectorAll("[data-theme-choice]").forEach(function (b) {
-      b.setAttribute("aria-pressed", String(b.dataset.themeChoice === A.theme.get()));
-    });
-  }
-  document.querySelectorAll("[data-theme-choice]").forEach(function (b) {
-    b.addEventListener("click", function () { A.theme.set(b.dataset.themeChoice); syncTheme(); });
-  });
-  syncTheme();
 });
