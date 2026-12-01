@@ -12,7 +12,8 @@ What it does
 - --features-only: rebuild only the localized Features pages
 - --data-ownership-only: rebuild only the localized data ownership pages
 - --pricing-only: rebuild only the localized Pricing pages
-- Features, data ownership, pricing, and FAQ pages have clean localized routes; their .html URLs remain compatible
+- --privacy-only: rebuild only the localized app and website privacy pages
+- Features, data ownership, pricing, privacy, and FAQ pages have clean localized routes; their .html URLs remain compatible
 - App Store button gets its real href; Free/PRO lists are written out
 - imprint.html: noindex, and the e-mail is built by JS again (not plain text in the HTML)
 - sitemap.xml and robots.txt
@@ -31,6 +32,7 @@ FAQ_ONLY = "--faq-only" in sys.argv[2:]
 FEATURES_ONLY = "--features-only" in sys.argv[2:]
 DATA_OWNERSHIP_ONLY = "--data-ownership-only" in sys.argv[2:]
 PRICING_ONLY = "--pricing-only" in sys.argv[2:]
+PRIVACY_ONLY = "--privacy-only" in sys.argv[2:]
 PRIVACY_APP_ONLY = "--privacy-app-only" in sys.argv[2:]
 SEO_ONLY = "--seo-only" in sys.argv[2:]
 HOME_ONLY = "--home-only" in sys.argv[2:]
@@ -40,7 +42,14 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))  # work in the site folder,
 LANGS = ["en", "de", "uk"]
 DIRS = {"en": "", "de": "de/", "uk": "uk/"}
 PAGES = ["index.html", "features.html", "data-ownership.html", "pricing.html", "privacy-app.html", "privacy-site.html", "imprint.html", "faq.html"]
-CLEAN_ROUTES = {"features.html": "features/", "data-ownership.html": "data-ownership/", "pricing.html": "pricing/", "faq.html": "faq/"}
+CLEAN_ROUTES = {
+    "features.html": "features/",
+    "data-ownership.html": "data-ownership/",
+    "pricing.html": "pricing/",
+    "privacy-app.html": "privacy-app/",
+    "privacy-site.html": "privacy-site/",
+    "faq.html": "faq/",
+}
 NOINDEX = {"imprint.html"}
 
 
@@ -120,15 +129,16 @@ def del_attr(tag, n):
     return re.sub(rf'\s{n}="[^"]*"', "", tag, count=1)
 
 
+def page_path(target_file, target):
+    if target_file == "index.html":
+        return DIRS[target].rstrip("/") or "."
+    return DIRS[target] + CLEAN_ROUTES.get(target_file, target_file).rstrip("/")
+
+
 def relative_page_url(target_file, target, current_path):
     current_dir = os.path.dirname(current_path) or "."
     is_route = target_file == "index.html" or target_file in CLEAN_ROUTES
-    if target_file == "index.html":
-        target_path = DIRS[target].rstrip("/") or "."
-    elif target_file in CLEAN_ROUTES:
-        target_path = DIRS[target] + CLEAN_ROUTES[target_file].rstrip("/")
-    else:
-        target_path = DIRS[target] + target_file
+    target_path = page_path(target_file, target)
     href = os.path.relpath(target_path, current_dir)
     if is_route:
         href = "./" if href == "." else href.rstrip("/") + "/"
@@ -173,11 +183,27 @@ def controls(h, file, lang, current_path=None):
 
 
 def local_page_links(h, lang, current_path):
+    route_files = {
+        route.rstrip("/").split("/")[-1]: file
+        for file, route in CLEAN_ROUTES.items()
+    }
+
     def rewrite(m):
         href = m.group(2)
         parts = urlsplit(href)
-        target_file = os.path.basename(parts.path)
+        target_file = os.path.basename(parts.path.rstrip("/"))
+        if target_file not in PAGES:
+            target_file = route_files.get(target_file)
         if parts.scheme or parts.netloc or parts.path.startswith("/") or target_file not in PAGES:
+            return m.group(0)
+        resolved_path = os.path.normpath(
+            os.path.join(os.path.dirname(current_path) or ".", parts.path)
+        )
+        canonical_paths = {
+            os.path.normpath(page_path(target_file, target_lang))
+            for target_lang in LANGS
+        }
+        if resolved_path in canonical_paths:
             return m.group(0)
         target = relative_page_url(target_file, lang, current_path)
         return m.group(1) + urlunsplit(("", "", target, parts.query, parts.fragment)) + m.group(3)
@@ -500,7 +526,24 @@ if CONTROLS_ONLY:
                 write(path, controls(read(path), file, lang, path))
     print("done: language and theme controls and browser theme colors")
 else:
-    FILES = [] if SEO_ONLY else ["index.html"] if HOME_ONLY else ["faq.html"] if FAQ_ONLY else ["features.html"] if FEATURES_ONLY else ["data-ownership.html"] if DATA_OWNERSHIP_ONLY else ["pricing.html"] if PRICING_ONLY else ["privacy-app.html"] if PRIVACY_APP_ONLY else PAGES
+    if SEO_ONLY:
+        FILES = []
+    elif HOME_ONLY:
+        FILES = ["index.html"]
+    elif FAQ_ONLY:
+        FILES = ["faq.html"]
+    elif FEATURES_ONLY:
+        FILES = ["features.html"]
+    elif DATA_OWNERSHIP_ONLY:
+        FILES = ["data-ownership.html"]
+    elif PRICING_ONLY:
+        FILES = ["pricing.html"]
+    elif PRIVACY_ONLY:
+        FILES = ["privacy-app.html", "privacy-site.html"]
+    elif PRIVACY_APP_ONLY:
+        FILES = ["privacy-app.html"]
+    else:
+        FILES = PAGES
     for file in FILES:
         source = {
             "faq.html": ".faq-template.html",
@@ -526,7 +569,7 @@ if SEO_ONLY:
                 write(path, head(read(path), file, lang))
 
 # ---- clips: originals (*.mov) -> small web .mp4 + poster, and js/reels-manifest.js (see make_clips.py)
-if not (FAQ_ONLY or FEATURES_ONLY or DATA_OWNERSHIP_ONLY or PRICING_ONLY or PRIVACY_APP_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):
+if not (FAQ_ONLY or FEATURES_ONLY or DATA_OWNERSHIP_ONLY or PRICING_ONLY or PRIVACY_ONLY or PRIVACY_APP_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):
     try:
         import make_clips
         make_clips.main()
