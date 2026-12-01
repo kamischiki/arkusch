@@ -673,6 +673,22 @@ def head(h, file, lang):
     if not description or not 140 <= len(description) <= 155:
         raise ValueError(f"SEO description must be 140-155 characters: {file} ({lang})")
     h = set_meta_description(h, description)
+    if lang == "uk" and not re.search(
+        r'<link rel="preload"[^>]*href="(?:\.\./)*fonts/montserrat-cyrillic-wght-normal\.woff2"',
+        h,
+    ):
+        font_stylesheet = re.search(
+            r'(?m)^([ \t]*)<link rel="stylesheet" href="((?:\.\./)*)fonts/fonts\.css">',
+            h,
+        )
+        if not font_stylesheet:
+            raise ValueError(f"Missing font stylesheet in {file} ({lang})")
+        indent, prefix = font_stylesheet.groups()
+        preload = (
+            f'{indent}<link rel="preload" href="{prefix}fonts/montserrat-cyrillic-wght-normal.woff2" '
+            'as="font" type="font/woff2" crossorigin>'
+        )
+        h = h[:font_stylesheet.start()] + preload + "\n" + h[font_stylesheet.start():]
     if file == "index.html":
         og_desc = description
         h = re.sub(r'(property="og:title" content=")[^"]*(")', lambda m: m.group(1) + H.escape(t("meta.title", lang)) + m.group(2), h)
