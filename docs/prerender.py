@@ -8,7 +8,7 @@ Run it (from any folder; it works in the folder it sits in) (re-run after every 
 What it does
 - localized text and App Store links are baked into HTML; privacy/legal contact links are static
 - de/ and uk/: full static copies in German / Ukrainian, with hreflang + canonical tags
-- --controls-only: migrate language/theme controls and sync browser theme colors without rebuilding page bodies
+- --controls-only: migrate language/theme controls, link Privacy to the app policy, and sync browser theme colors without rebuilding page bodies
 - --seo-only: refresh SEO metadata and remove runtime scripts from static FAQ/privacy/legal pages
 - --features-only: rebuild only the localized Features pages
 - --data-ownership-only: rebuild only the localized data ownership pages
@@ -172,6 +172,16 @@ def controls(h, file, lang, current_path=None):
         h,
         flags=re.S,
     )
+    privacy_path = relative_page_url(
+        "privacy-app.html",
+        lang,
+        current_path or output_path(file, lang),
+    )
+    h = re.sub(
+        r'<a\b[^>]*\bdata-i18n="nav\.privacy"[^>]*>',
+        lambda m: set_attr(m.group(0), "href", privacy_path),
+        h,
+    )
     h = re.sub(
         r'\s*<div\b[^>]*data-i18n-aria="theme\.label"[^>]*>.*?</div>',
         "",
@@ -186,6 +196,14 @@ def controls(h, file, lang, current_path=None):
     ]
     if "</head>" not in h:
         raise ValueError(f"Cannot add theme-color metadata to {DIRS[lang]}{file}: missing </head>")
+    if file == "imprint.html":
+        insertion_marker = re.search(r'(?m)^([ \t]*)<meta name="description"', h)
+    else:
+        insertion_marker = re.search(r'(?m)^([ \t]*)<!-- seo:start -->', h)
+    if insertion_marker:
+        indent = insertion_marker.group(1)
+        tags = "\n".join(indent + tag for tag in theme_tags) + "\n"
+        return h[:insertion_marker.start()] + tags + h[insertion_marker.start():]
     return h.replace("</head>", "  " + "\n  ".join(theme_tags) + "\n</head>", 1)
 
 
@@ -786,7 +804,7 @@ if CONTROLS_ONLY:
                     paths.append(clean_path)
             for path in paths:
                 write(path, controls(read(path), file, lang, path))
-    print("done: language and theme controls and browser theme colors")
+    print("done: language/theme controls, Privacy navigation and browser theme colors")
 else:
     if SEO_ONLY:
         FILES = []
