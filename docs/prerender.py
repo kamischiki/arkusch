@@ -391,6 +391,22 @@ def fill(h, lang):
     return re.sub(r'<[a-z0-9]+\b[^>]*\bdata-i18n-(?:alt|aria)="[^"]*"[^>]*>', attrs, h)
 
 
+def set_meta_description(h, description):
+    tag = f'<meta name="description" content="{H.escape(description, quote=True)}">'
+    pattern = r'<meta\b(?=[^>]*\bname="description")[^>]*>'
+    matches = list(re.finditer(pattern, h))
+    if len(matches) > 1:
+        raise ValueError("Multiple meta description tags found")
+    if matches:
+        return re.sub(pattern, tag, h, count=1)
+    marker = "<!-- seo:start -->"
+    if marker in h:
+        return h.replace(marker, tag + "\n  " + marker, 1)
+    if "</head>" in h:
+        return h.replace("</head>", "  " + tag + "\n</head>", 1)
+    raise ValueError("Missing </head> while inserting meta description")
+
+
 def structured_data(file, lang):
     result = []
     if file == "index.html":
@@ -516,18 +532,40 @@ def structured_data(file, lang):
 
 def head(h, file, lang):
     key = (re.search(r'data-title-key="([^"]+)"', h) or [None, "meta.title"])[1]
-    h = re.sub(r"<title>.*?</title>", lambda m: f"<title>{H.escape(t(key, lang), quote=False)}</title>", h, flags=re.S)
+    title_key = {
+        "faq.html": "faq.meta.title",
+        "privacy-app.html": "pa.meta.title",
+        "privacy-site.html": "ps.meta.title",
+        "imprint.html": "im.meta.title",
+    }.get(file, key)
+    title = t(title_key, lang)
+    if not title or not 50 <= len(title) <= 60:
+        raise ValueError(f"SEO title must be 50-60 characters: {file} ({lang})")
+    h, title_count = re.subn(
+        r"<title>.*?</title>",
+        lambda m: f"<title>{H.escape(title, quote=False)}</title>",
+        h,
+        count=1,
+        flags=re.S,
+    )
+    if title_count != 1:
+        raise ValueError(f"Missing <title> in {file} ({lang})")
     description_key = {
-        "faq.html": "faq.description",
+        "faq.html": "faq.meta.description",
         "why-arkusch.html": "why.meta.description",
         "features.html": "features.meta.description",
         "data-ownership.html": "data-ownership.meta.description",
         "pricing.html": "pricing.meta.description",
+        "privacy-app.html": "pa.meta.description",
+        "privacy-site.html": "ps.meta.description",
+        "imprint.html": "im.meta.description",
     }.get(file, "meta.description")
-    h = re.sub(r'(<meta name="description" content=")[^"]*(")',
-               lambda m: m.group(1) + H.escape(t(description_key, lang) or "") + m.group(2), h)
+    description = t(description_key, lang)
+    if not description or not 140 <= len(description) <= 155:
+        raise ValueError(f"SEO description must be 140-155 characters: {file} ({lang})")
+    h = set_meta_description(h, description)
     if file == "index.html":
-        og_desc = t("hero.line1", lang) + " " + t("hero.line2", lang)
+        og_desc = description
         h = re.sub(r'(property="og:title" content=")[^"]*(")', lambda m: m.group(1) + H.escape(t("meta.title", lang)) + m.group(2), h)
         h = re.sub(r'(property="og:description" content=")[^"]*(")', lambda m: m.group(1) + H.escape(og_desc) + m.group(2), h)
         h = re.sub(r'(property="og:image" content=")[^"]*(")', lambda m: m.group(1) + f"{BASE}/images/brand/og-image.jpg" + m.group(2), h)
@@ -592,7 +630,24 @@ def head(h, file, lang):
     if file == "index.html":
         b += [
             f'<meta property="og:locale" content="{ {"en": "en_US", "de": "de_DE", "uk": "uk_UA"}[lang] }">',
+            f'<meta name="twitter:title" content="{H.escape(t("meta.title", lang), quote=True)}">',
+            f'<meta name="twitter:description" content="{H.escape(description, quote=True)}">',
             f'<meta name="twitter:image" content="{BASE}/images/brand/og-image.jpg">',
+        ]
+    elif file in {"faq.html", "privacy-app.html", "privacy-site.html", "imprint.html"}:
+        locale = {"en": "en_US", "de": "de_DE", "uk": "uk_UA"}[lang]
+        social_title = t(title_key, lang) or ""
+        image = f"{BASE}/images/brand/og-image.jpg"
+        b += [
+            '<meta property="og:type" content="website">',
+            f'<meta property="og:locale" content="{locale}">',
+            f'<meta property="og:title" content="{H.escape(social_title, quote=True)}">',
+            f'<meta property="og:description" content="{H.escape(description, quote=True)}">',
+            f'<meta property="og:image" content="{image}">',
+            '<meta name="twitter:card" content="summary_large_image">',
+            f'<meta name="twitter:title" content="{H.escape(social_title, quote=True)}">',
+            f'<meta name="twitter:description" content="{H.escape(description, quote=True)}">',
+            f'<meta name="twitter:image" content="{image}">',
         ]
     for data in structured_data(file, lang):
         serialized = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")

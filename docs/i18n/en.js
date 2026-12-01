@@ -1,7 +1,7 @@
 window.Arkusch = window.Arkusch || {}; Arkusch.strings = Arkusch.strings || {};
 Arkusch.strings.en = {
   "meta.title": "Arkusch – the database for serious plant collectors",
-  "meta.description": "Arkusch is a plant collection app and database for serious collectors. Catalogue your collection, track lineage, purchases and cutting sales, and import from Excel or CSV.",
+  "meta.description": "Arkusch is a plant database for serious collectors. Catalogue plants, track lineage, purchases and cutting sales, and import records from Excel or CSV.",
   "features.meta.title": "Plant Collection Features for Serious Collectors | Arkusch",
   "features.meta.description": "Manage plant records with photos, video notes, custom fields, lineage, locations and GPS pins. Log events and tasks on iPhone, iPad and Mac.",
   "data-ownership.meta.title": "Plant Collection Data & Backups for Collectors | Arkusch",
@@ -12,6 +12,8 @@ Arkusch.strings.en = {
   "why.meta.description": "Arkusch is a flexible plant catalogue for collectors: keep video notes, track purchases and sales, and import an existing collection from Excel via CSV.",
   "faq.title": "Frequently asked questions",
   "faq.description": "Answers to frequently asked questions about the Arkusch plant collection app.",
+  "faq.meta.title": "Arkusch FAQ: Plant Collection App Questions Answered",
+  "faq.meta.description": "Answers about Arkusch plant collection app pricing, records, backups, CSV, iCloud, videos, location features, privacy and support for serious collectors.",
   "faq.empty": "No questions yet.",
 
   "skip": "Skip to content",
