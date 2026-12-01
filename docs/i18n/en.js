@@ -62,6 +62,7 @@ Arkusch.strings.en = {
   "f3.alt": "Map with a GPS pin for a plant and a list of neighbouring plants",
   "f4.title": "Record every detail",
   "f4.text": "Events, links, tags, purchase history and custom fields on every plant. Skip generic “water me” alerts: create your own tasks with your own instructions, like “Check root health in 3 months” or “Apply systemic treatment”.",
+  "f4.lineage": "Create a new plant record by duplicating a parent plant's record. Track lineage, costs, soil pH, light, and income from selling cuttings.",
   "f4.alt": "Plant detail screen with tags, links, purchase history, custom fields, events and reminders",
   "f5.title": "Sync seamlessly: Mac, iPhone & iPad",
   "f5.text": "Take photos and set GPS pins on your phone while you're out with the plants, then edit the details on the big screen. Full iCloud sync keeps every device up to date.",

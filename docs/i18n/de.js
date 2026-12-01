@@ -60,6 +60,7 @@ Arkusch.strings.de = {
   "f3.alt": "Karte mit GPS-Pin einer Pflanze und Liste der Nachbarpflanzen",
   "f4.title": "Jedes Detail festhalten",
   "f4.text": "Aktivitäten, Links, Tags, Kaufhistorie und eigene Felder zu jeder Pflanze. Statt allgemeiner „Gieß mich“-Erinnerungen legst du eigene Aufgaben mit eigenen Anweisungen an, etwa „Wurzelgesundheit in 3 Monaten prüfen“ oder „Systemisches Mittel anwenden“.",
+  "f4.lineage": "Erstelle einen neuen Pflanzeneintrag, indem du den Eintrag der Elternpflanze duplizierst. Erfasse Abstammung, Kosten, Boden-pH, Licht und Einnahmen aus dem Verkauf von Stecklingen.",
   "f4.alt": "Pflanzen-Detailansicht mit Tags, Links, Kaufhistorie, eigenen Feldern, Ereignissen und Erinnerungen",
   "f5.title": "Nahtlos synchronisiert: Mac, iPhone & iPad",
   "f5.text": "Mach Fotos und setze GPS-Pins mit dem Handy direkt bei deinen Pflanzen und bearbeite die Details später am großen Bildschirm. Die vollständige iCloud-Synchronisierung hält alle Geräte auf dem neuesten Stand.",
