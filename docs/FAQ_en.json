@@ -39,6 +39,7 @@
       ]
     },
     {
+      "id": "data-ownership",
       "title": "Data, Backups & Switching Phones",
       "items": [
         {
@@ -106,6 +107,7 @@
       ]
     },
     {
+      "id": "finances",
       "title": "Stats, Finances & History",
       "items": [
         {

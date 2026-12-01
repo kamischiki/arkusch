@@ -39,6 +39,7 @@
       ]
     },
     {
+      "id": "data-ownership",
       "title": "Daten, Backups & Gerätewechsel",
       "items": [
         {
@@ -106,6 +107,7 @@
       ]
     },
     {
+      "id": "finances",
       "title": "Statistiken, Finanzen & Verlauf",
       "items": [
         {

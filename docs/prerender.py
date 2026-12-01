@@ -10,7 +10,8 @@ What it does
 - de/ and uk/: full static copies in German / Ukrainian, with hreflang + canonical tags
 - --controls-only: migrate language/theme controls and sync browser theme colors without rebuilding page bodies
 - --features-only: rebuild only the localized Features pages
-- Features and FAQ pages have clean localized routes; their .html URLs remain compatible
+- --data-ownership-only: rebuild only the localized data ownership pages
+- Features, data ownership, and FAQ pages have clean localized routes; their .html URLs remain compatible
 - App Store button gets its real href; Free/PRO lists are written out
 - imprint.html: noindex, and the e-mail is built by JS again (not plain text in the HTML)
 - sitemap.xml and robots.txt
@@ -27,6 +28,7 @@ if len(sys.argv) < 2:
 BASE = sys.argv[1].rstrip("/")
 FAQ_ONLY = "--faq-only" in sys.argv[2:]
 FEATURES_ONLY = "--features-only" in sys.argv[2:]
+DATA_OWNERSHIP_ONLY = "--data-ownership-only" in sys.argv[2:]
 PRIVACY_APP_ONLY = "--privacy-app-only" in sys.argv[2:]
 SEO_ONLY = "--seo-only" in sys.argv[2:]
 HOME_ONLY = "--home-only" in sys.argv[2:]
@@ -35,8 +37,8 @@ FAQ_JS_VERSION = "20261201"
 os.chdir(os.path.dirname(os.path.abspath(__file__)))  # work in the site folder, wherever the command is run from
 LANGS = ["en", "de", "uk"]
 DIRS = {"en": "", "de": "de/", "uk": "uk/"}
-PAGES = ["index.html", "features.html", "privacy-app.html", "privacy-site.html", "imprint.html", "faq.html"]
-CLEAN_ROUTES = {"features.html": "features/", "faq.html": "faq/"}
+PAGES = ["index.html", "features.html", "data-ownership.html", "privacy-app.html", "privacy-site.html", "imprint.html", "faq.html"]
+CLEAN_ROUTES = {"features.html": "features/", "data-ownership.html": "data-ownership/", "faq.html": "faq/"}
 NOINDEX = {"imprint.html"}
 
 
@@ -278,6 +280,37 @@ def faq_answer(text):
     return '<div class="faq-item__answer">' + "".join(blocks) + "</div>"
 
 
+def data_ownership_sections(lang):
+    code = "ua" if lang == "uk" else lang
+    data = json.loads(read(f"FAQ_{code}.json"))
+    required = {"data-ownership", "finances"}
+    sections = [section for section in data.get("sections", []) if section.get("id") in required]
+    if {section.get("id") for section in sections} != required:
+        raise ValueError(f"Missing data ownership FAQ sections in FAQ_{code}.json")
+
+    topics = []
+    for section in sections:
+        title = str(section.get("title", "")).strip()
+        section_id = section["id"]
+        items = []
+        for item in section.get("items", []):
+            question = str(item.get("question", "")).strip()
+            answer = str(item.get("answer", "")).strip()
+            if not question or not answer:
+                raise ValueError(f"Empty question or answer in FAQ_{code}.json section {section_id}")
+            items.append(
+                f'<article class="faq-item"><h3>{H.escape(question)}</h3>{faq_answer(answer)}</article>'
+            )
+        if not title or not items:
+            raise ValueError(f"Empty data ownership section {section_id} in FAQ_{code}.json")
+        topics.append(
+            f'<section class="faq-topic" aria-labelledby="{section_id}-title">'
+            f'<h2 id="{section_id}-title">{H.escape(title)}</h2>'
+            f'<div class="faq-topic__items">{"".join(items)}</div></section>'
+        )
+    return "\n".join(topics)
+
+
 def fill(h, lang):
     def text(m):
         v = t(m.group(3), lang)
@@ -304,6 +337,7 @@ def head(h, file, lang):
     description_key = {
         "faq.html": "faq.description",
         "features.html": "features.meta.description",
+        "data-ownership.html": "data-ownership.meta.description",
     }.get(file, "meta.description")
     h = re.sub(r'(<meta name="description" content=")[^"]*(")',
                lambda m: m.group(1) + H.escape(t(description_key, lang) or "") + m.group(2), h)
@@ -318,6 +352,18 @@ def head(h, file, lang):
             ('property="og:description" content="', "features.meta.description"),
             ('name="twitter:title" content="', "features.meta.title"),
             ('name="twitter:description" content="', "features.meta.description"),
+        ):
+            h = re.sub(
+                rf'({re.escape(attribute)})[^"]*(")',
+                lambda m: m.group(1) + H.escape(t(key, lang) or "") + m.group(2),
+                h,
+            )
+    elif file == "data-ownership.html":
+        for attribute, key in (
+            ('property="og:title" content="', "data-ownership.meta.title"),
+            ('property="og:description" content="', "data-ownership.meta.description"),
+            ('name="twitter:title" content="', "data-ownership.meta.title"),
+            ('name="twitter:description" content="', "data-ownership.meta.description"),
         ):
             h = re.sub(
                 rf'({re.escape(attribute)})[^"]*(")',
@@ -383,6 +429,23 @@ def render(src, file, lang, clean=False):
         if topics:
             h = re.sub(r'(<!-- faq-content:start -->).*?(<!-- faq-content:end -->)',
                        lambda m: m.group(1) + "\n          " + "\n          ".join(topics) + "\n          " + m.group(2), h, count=1, flags=re.S)
+        h = re.sub(
+            r'(<a\b[^>]*data-i18n="nav\.features"[^>]*>.*?</a>)',
+            r'\1\n        <a href="data-ownership.html" data-i18n="nav.data">Data &amp; backups</a>',
+            h,
+            count=1,
+            flags=re.S,
+        )
+    if file == "data-ownership.html":
+        if not re.search(r'<!-- data-ownership-content:start -->.*?<!-- data-ownership-content:end -->', h, flags=re.S):
+            raise ValueError(f"Missing data ownership content markers in {current_path}")
+        h = re.sub(
+            r'<!-- data-ownership-content:start -->.*?<!-- data-ownership-content:end -->',
+            lambda m: data_ownership_sections(lang),
+            h,
+            count=1,
+            flags=re.S,
+        )
     h = stores(h)
     h = fill(h, lang)
     h = head(h, file, lang)
@@ -415,11 +478,12 @@ if CONTROLS_ONLY:
                 write(path, controls(read(path), file, lang, path))
     print("done: language and theme controls and browser theme colors")
 else:
-    FILES = [] if SEO_ONLY else ["index.html"] if HOME_ONLY else ["faq.html"] if FAQ_ONLY else ["features.html"] if FEATURES_ONLY else ["privacy-app.html"] if PRIVACY_APP_ONLY else PAGES
+    FILES = [] if SEO_ONLY else ["index.html"] if HOME_ONLY else ["faq.html"] if FAQ_ONLY else ["features.html"] if FEATURES_ONLY else ["data-ownership.html"] if DATA_OWNERSHIP_ONLY else ["privacy-app.html"] if PRIVACY_APP_ONLY else PAGES
     for file in FILES:
         source = {
             "faq.html": ".faq-template.html",
             "features.html": ".features-template.html",
+            "data-ownership.html": ".data-ownership-template.html",
         }.get(file, file)
         src = read(source)
         for lang in (["de", "uk"] if HOME_ONLY else LANGS):
@@ -439,7 +503,7 @@ if SEO_ONLY:
                 write(path, head(read(path), file, lang))
 
 # ---- clips: originals (*.mov) -> small web .mp4 + poster, and js/reels-manifest.js (see make_clips.py)
-if not (FAQ_ONLY or FEATURES_ONLY or PRIVACY_APP_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):
+if not (FAQ_ONLY or FEATURES_ONLY or DATA_OWNERSHIP_ONLY or PRIVACY_APP_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):
     try:
         import make_clips
         make_clips.main()
