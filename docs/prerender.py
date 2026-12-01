@@ -325,8 +325,17 @@ def local_assets(h, current_path):
 
 def select_locale_dictionaries(h, lang):
     keep = {"en", lang}
+    pattern = r'(?m)^[ \t]*<script src="(?:\.\./)*i18n/(en|de|uk)\.js(?:\?[^"]*)?"[^>]*></script>[ \t]*(?:\n|$)'
+    scripts = list(re.finditer(pattern, h))
+    included = {match.group(1) for match in scripts}
+    # A translated render can start from an English-only source page.
+    if lang not in included:
+        english = next((match for match in scripts if match.group(1) == "en"), None)
+        if english:
+            localized = english.group(0).replace("i18n/en.js", f"i18n/{lang}.js", 1)
+            h = h[:english.end()] + localized + h[english.end():]
     return re.sub(
-        r'(?m)^[ \t]*<script src="(?:\.\./)*i18n/(en|de|uk)\.js(?:\?[^"]*)?"[^>]*></script>[ \t]*(?:\n|$)',
+        pattern,
         lambda m: m.group(0) if m.group(1) in keep else "",
         h,
     )
