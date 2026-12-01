@@ -24,6 +24,7 @@ What it does
 It is idempotent: running it twice gives the same result.
 """
 import html as H, json, os, re, sys
+from html.parser import HTMLParser
 from urllib.parse import urlsplit, urlunsplit
 
 if len(sys.argv) < 2:
@@ -311,6 +312,34 @@ def faq_answer(text):
     return '<div class="faq-item__answer">' + "".join(blocks) + "</div>"
 
 
+def faq_data(lang):
+    code = "ua" if lang == "uk" else lang
+    data = json.loads(read(f"FAQ_{code}.json"))
+    has_items = any(
+        str(item.get("question", "")).strip() and str(item.get("answer", "")).strip()
+        for section in data.get("sections", [])
+        for item in section.get("items", [])
+    )
+    if lang != "en" and not has_items:
+        return json.loads(read("FAQ_en.json")), "en"
+    return data, lang
+
+
+class PlainText(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+
+def faq_answer_text(answer):
+    parser = PlainText()
+    parser.feed(faq_answer(answer))
+    return " ".join(" ".join(parser.parts).split())
+
+
 def data_ownership_sections(lang):
     code = "ua" if lang == "uk" else lang
     data = json.loads(read(f"FAQ_{code}.json"))
@@ -360,6 +389,129 @@ def fill(h, lang):
         return tag
 
     return re.sub(r'<[a-z0-9]+\b[^>]*\bdata-i18n-(?:alt|aria)="[^"]*"[^>]*>', attrs, h)
+
+
+def structured_data(file, lang):
+    result = []
+    if file == "index.html":
+        organization_id = f"{BASE}/#organization"
+        person_id = f"{BASE}/#person"
+        feature_keys = (
+            "pl.unlimited.t",
+            "pl.photos.t",
+            "pl.videosFree.t",
+            "pl.fields.t",
+            "pl.events.t",
+            "pl.reminders.t",
+            "pl.links.t",
+            "pl.csv.t",
+            "pl.places.t",
+            "pl.gps.t",
+            "pl.neighbours.t",
+            "pl.tags.t",
+            "pl.videosPro.t",
+        )
+        application = {
+            "@type": "SoftwareApplication",
+            "@id": f"{BASE}/#software",
+            "name": "Arkusch",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "iOS, iPadOS, macOS",
+            "description": t("meta.description", lang),
+            "featureList": [t(key, lang) for key in feature_keys],
+            "url": url(file, lang),
+            "inLanguage": lang,
+            "image": f"{BASE}/images/brand/og-image.jpg",
+            "offers": {
+                "@type": "Offer",
+                "name": t("plans.free.title", lang),
+                "price": "0",
+                "priceCurrency": "EUR",
+                "description": t("plans.free.sub", lang),
+            },
+            "author": {"@id": person_id},
+            "provider": {"@id": organization_id},
+        }
+        if URLS["ios"]:
+            application["downloadUrl"] = URLS["ios"]
+        result.append({
+            "@context": "https://schema.org",
+            "@graph": [
+                application,
+                {
+                    "@type": "Organization",
+                    "@id": organization_id,
+                    "name": "Arkusch",
+                    "url": BASE,
+                    "founder": {"@id": person_id},
+                },
+                {
+                    "@type": "Person",
+                    "@id": person_id,
+                    "name": "Hanna Kamyshanska",
+                    "url": "https://kamischiki.de/",
+                    "sameAs": ["https://kamischiki.de/"],
+                    "worksFor": {"@id": organization_id},
+                },
+            ],
+        })
+
+    if file != "index.html":
+        breadcrumb_names = {
+            "why-arkusch.html": "nav.why",
+            "features.html": "nav.features",
+            "data-ownership.html": "nav.data",
+            "pricing.html": "nav.plans",
+            "privacy-app.html": "footer.privacyApp",
+            "privacy-site.html": "footer.privacySite",
+            "faq.html": "nav.faq",
+            "imprint.html": "im.title",
+        }
+        page_name = t(breadcrumb_names[file], lang)
+        result.append({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Arkusch",
+                    "item": url("index.html", lang),
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": page_name,
+                    "item": url(file, lang),
+                },
+            ],
+        })
+
+    if file == "faq.html":
+        data, content_lang = faq_data(lang)
+        entities = []
+        for section in data.get("sections", []):
+            for item in section.get("items", []):
+                question = str(item.get("question", "")).strip()
+                answer = str(item.get("answer", "")).strip()
+                if question and answer:
+                    entities.append({
+                        "@type": "Question",
+                        "name": question,
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": faq_answer_text(answer),
+                        },
+                    })
+        if entities:
+            result.append({
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                "inLanguage": content_lang,
+                "mainEntity": entities,
+            })
+
+    return result
 
 
 def head(h, file, lang):
@@ -438,17 +590,13 @@ def head(h, file, lang):
         b.append(f'<link rel="alternate" hreflang="x-default" href="{url(file, "en")}">')
     b.append(f'<meta property="og:url" content="{url(file, lang)}">')
     if file == "index.html":
-        b += [f'<meta property="og:locale" content="{ {"en": "en_US", "de": "de_DE", "uk": "uk_UA"}[lang] }">',
-              f'<meta name="twitter:image" content="{BASE}/images/brand/og-image.jpg">']
-        ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Arkusch",
-              "applicationCategory": "LifestyleApplication", "operatingSystem": "iOS, iPadOS, macOS",
-              "description": t("meta.description", lang), "url": url(file, lang), "inLanguage": lang,
-              "image": f"{BASE}/images/brand/og-image.jpg",
-              "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
-              "author": {"@type": "Person", "name": "Hanna Kamyshanska"}}
-        if URLS["ios"]:
-            ld["downloadUrl"] = URLS["ios"]
-        b.append('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>")
+        b += [
+            f'<meta property="og:locale" content="{ {"en": "en_US", "de": "de_DE", "uk": "uk_UA"}[lang] }">',
+            f'<meta name="twitter:image" content="{BASE}/images/brand/og-image.jpg">',
+        ]
+    for data in structured_data(file, lang):
+        serialized = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+        b.append(f'<script type="application/ld+json">{serialized}</script>')
     b.append("<!-- seo:end -->")
     return h.replace("</head>", "  " + "\n  ".join(b) + "\n</head>", 1)
 
@@ -464,15 +612,7 @@ def render(src, file, lang, clean=False):
     if file in ("index.html", "pricing.html"):
         h = plans(h)
     if file == "faq.html":
-        code = "ua" if lang == "uk" else lang
-        data = json.loads(read(f"FAQ_{code}.json"))
-        has_items = any(
-            str(item.get("question", "")).strip() and str(item.get("answer", "")).strip()
-            for section in data.get("sections", [])
-            for item in section.get("items", [])
-        )
-        if lang != "en" and not has_items:
-            data = json.loads(read("FAQ_en.json"))
+        data, _ = faq_data(lang)
         topics = []
         for section in data.get("sections", []):
             title = str(section.get("title", "")).strip()
