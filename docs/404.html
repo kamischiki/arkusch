@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found | Arkusch</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="/images/brand/favicon.png">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/sections.css">
+  <meta name="theme-color" content="#E8DFD5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E0A06" media="(prefers-color-scheme: dark)">
+  <style>
+    .not-found {
+      min-height: calc(100svh - 66px);
+      display: grid;
+      align-items: center;
+      padding-block: clamp(40px, 6vw, 80px);
+    }
+    .not-found__content {
+      display: grid;
+      justify-items: start;
+      gap: var(--pad-2);
+      width: min(100%, 680px);
+      margin-inline: auto;
+    }
+    .not-found__mark { display: flex; align-items: center; gap: var(--pad-2); }
+    .not-found__logo { width: clamp(80px, 11vw, 112px); }
+    .not-found__code { color: var(--accent); font-size: var(--step-3); font-weight: 700; letter-spacing: 0.08em; }
+    .not-found h1 { font-size: var(--step-4); }
+    .not-found__message { font-size: var(--step-1); }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-copy="skip">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" data-route="/" href="/" aria-label="Arkusch">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="/images/brand/404-leaf-light.png">
+          <img src="/images/brand/404-leaf-dark.png" alt="" width="38" height="37">
+        </picture>
+        <span>Arkusch</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Main navigation">
+        <a data-route="/why-arkusch/" data-copy="why" href="/why-arkusch/">Why Arkusch</a>
+        <a data-route="/features/" data-copy="features" href="/features/">How it works</a>
+        <a data-route="/pricing/" data-copy="plans" href="/pricing/">Free &amp; PRO</a>
+        <a data-route="/data-ownership/" data-copy="data" href="/data-ownership/">Data &amp; backups</a>
+        <a data-route="/privacy-app/" data-copy="privacy" href="/privacy-app/">Privacy</a>
+        <a data-route="/faq/" data-copy="faqNav" href="/faq/">FAQ</a>
+      </nav>
+
+      <div class="header-controls">
+        <div class="switch" role="group" aria-label="Language">
+          <a data-lang-choice="en" lang="en" aria-label="English" href="/" aria-current="page">EN</a>
+          <a data-lang-choice="de" lang="de" aria-label="Deutsch" href="/de/">DE</a>
+          <a data-lang-choice="uk" lang="uk" aria-label="Українська" href="/uk/">UA</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="not-found container">
+    <div class="not-found__content">
+      <div class="not-found__mark">
+        <p class="not-found__code">404</p>
+        <picture class="not-found__logo" aria-hidden="true">
+          <source media="(prefers-color-scheme: dark)" srcset="/images/brand/404-leaf-light.png">
+          <img src="/images/brand/404-leaf-dark.png" alt="" width="700" height="677">
+        </picture>
+      </div>
+      <h1 class="ruled" data-copy="heading">This page seems dormant.</h1>
+      <p class="not-found__message" data-copy="message">Let's get you back to your plants.</p>
+      <div class="btn-row">
+        <a class="btn" data-route="/" data-copy="home" href="/">Back to Arkusch</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const locale = /^\/(de|uk)(?:\/|$)/.exec(window.location.pathname)?.[1] ?? "en";
+      const copy = {
+        en: {
+          title: "Page not found | Arkusch",
+          skip: "Skip to content",
+          why: "Why Arkusch",
+          features: "How it works",
+          plans: "Free & PRO",
+          data: "Data & backups",
+          privacy: "Privacy",
+          faqNav: "FAQ",
+          heading: "This page seems dormant.",
+          message: "Let's get you back to your plants.",
+          home: "Back to Arkusch"
+        },
+        de: {
+          title: "Seite nicht gefunden | Arkusch",
+          skip: "Zum Inhalt springen",
+          why: "Warum Arkusch",
+          features: "So funktioniert's",
+          plans: "Gratis & PRO",
+          data: "Daten & Backups",
+          privacy: "Datenschutz",
+          faqNav: "FAQ",
+          heading: "Diese Seite scheint zu ruhen.",
+          message: "Gehen wir zurück zu deinen Pflanzen.",
+          home: "Zurück zu Arkusch"
+        },
+        uk: {
+          title: "Сторінку не знайдено | Arkusch",
+          skip: "Перейти до вмісту",
+          why: "Чому Arkusch",
+          features: "Як це працює",
+          plans: "Безкоштовно й PRO",
+          data: "Дані й резервні копії",
+          privacy: "Конфіденційність",
+          faqNav: "FAQ",
+          heading: "Схоже, ця сторінка заснула.",
+          message: "Повернімося до твоїх рослин.",
+          home: "На головну Arkusch"
+        }
+      }[locale];
+
+      document.documentElement.lang = locale;
+      document.title = copy.title;
+      document.querySelectorAll("[data-copy]").forEach((element) => {
+        element.textContent = copy[element.dataset.copy];
+      });
+      const prefix = locale === "en" ? "" : `/${locale}`;
+      document.querySelectorAll("[data-route]").forEach((link) => {
+        link.href = prefix + link.dataset.route;
+      });
+      document.querySelectorAll("[data-lang-choice]").forEach((link) => {
+        if (link.dataset.langChoice === locale) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+    })();
+  </script>
+</body>
+</html>
