@@ -1,8 +1,12 @@
 /* Design tokens — mirrored from the app's AppTheme.swift.
    Outdoor = the app's light scheme, Indoor = its dark scheme. */
 :root {
+  color-scheme: light dark;
+
   /* Outdoor (light) */
-  --bg: #E8DFD5;            /* Linen */
+  --theme-color-light: #E8DFD5; /* Light page and browser chrome */
+  --theme-color-dark: #0E0A06; /* Dark page and browser chrome */
+  --bg: var(--theme-color-light); /* Linen */
   --surface: #F2EBE4;       /* listBackgroundLight */
   --text: #1F2716;          /* textPrimaryLight */
   --text-2: #333A31;        /* textSecondaryLight */
@@ -38,7 +42,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     /* Indoor (dark) */
-    --bg: #0E0A06;            /* backgroundDark, coffee bean */
+    --bg: var(--theme-color-dark); /* backgroundDark, coffee bean */
     --surface: #181711;       /* listBackgroundDark */
     --text: #EFE8E6;          /* textPrimaryDark */
     --text-2: #D6D6D6;

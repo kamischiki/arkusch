@@ -44,7 +44,7 @@ videos/             put your reel .mp4 files here
 - **Canonical domain:** if you change the public domain, run `python3 docs/prerender.py https://arkusch.kamischiki.de --seo-only` to refresh canonical URLs, `og:url`, hreflang, sitemap and robots metadata without rebuilding page bodies or clips.
 - **Language/theme controls:** after changing the static language links or system color-scheme support, run `python3 docs/prerender.py https://arkusch.kamischiki.de --controls-only` to migrate the controls on existing pages without rebuilding their content or clips.
 - **Reels:** copy the `.mp4` into `videos/`, add an entry to `reels` in `js/config.js`. The section stays hidden while the list is empty. Tips: 720p, H.264, a few MB each, add a `poster` image.
-- **Colours and appearance:** `css/tokens.css`. Change a value there and the whole site follows. Light/dark appearance follows the visitor's operating-system color-scheme preference.
+- **Colours and appearance:** `css/tokens.css`. Shared pages use these palette, spacing and type tokens; light/dark appearance follows the visitor's operating-system color-scheme preference. After changing `--theme-color-light` or `--theme-color-dark`, run `python3 docs/prerender.py https://arkusch.kamischiki.de --controls-only` to sync browser theme-color metadata across the static pages.
 
 ## Publish on GitHub Pages
 

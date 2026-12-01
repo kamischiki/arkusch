@@ -8,7 +8,7 @@ Run it (from any folder; it works in the folder it sits in) (re-run after every 
 What it does
 - index.html, privacy-*.html, imprint.html: English text written into the markup (JS still translates as before)
 - de/ and uk/: full static copies in German / Ukrainian, with hreflang + canonical tags
-- --controls-only: migrate existing language and theme controls without rebuilding page bodies
+- --controls-only: migrate language/theme controls and sync browser theme colors without rebuilding page bodies
 - App Store button gets its real href; Free/PRO lists are written out
 - imprint.html: noindex, and the e-mail is built by JS again (not plain text in the HTML)
 - sitemap.xml and robots.txt
@@ -43,6 +43,19 @@ def write(p, s):
     os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
     with open(p, "w", encoding="utf-8", newline="\n") as f:
         f.write(s)
+
+
+def theme_color(scheme):
+    match = re.search(
+        rf'(?m)^\s*--theme-color-{scheme}:\s*(#[0-9a-fA-F]{{6}});',
+        read("css/tokens.css"),
+    )
+    if not match:
+        raise ValueError(f"Missing --theme-color-{scheme} in css/tokens.css")
+    return match.group(1)
+
+
+THEME_COLORS = {scheme: theme_color(scheme) for scheme in ("light", "dark")}
 
 
 def load_strings(lang):
@@ -124,7 +137,15 @@ def controls(h, file, lang):
         h,
         flags=re.S,
     )
-    return re.sub(r'\s*<script src="(?:\.\./)?js/theme\.js"></script>', "", h)
+    h = re.sub(r'\s*<script src="(?:\.\./)?js/theme\.js"></script>', "", h)
+    h = re.sub(r'\s*<meta name="theme-color"[^>]*>', "", h)
+    theme_tags = [
+        f'<meta name="theme-color" content="{THEME_COLORS["light"]}" media="(prefers-color-scheme: light)">',
+        f'<meta name="theme-color" content="{THEME_COLORS["dark"]}" media="(prefers-color-scheme: dark)">',
+    ]
+    if "</head>" not in h:
+        raise ValueError(f"Cannot add theme-color metadata to {DIRS[lang]}{file}: missing </head>")
+    return h.replace("</head>", "  " + "\n  ".join(theme_tags) + "\n</head>", 1)
 
 
 # ---- steps -----------------------------------------------------------------
@@ -323,7 +344,7 @@ if CONTROLS_ONLY:
         for lang in LANGS:
             path = DIRS[lang] + file
             write(path, controls(read(path), file, lang))
-    print("done: language and theme controls")
+    print("done: language and theme controls and browser theme colors")
 else:
     FILES = [] if SEO_ONLY else ["index.html"] if HOME_ONLY else ["faq.html"] if FAQ_ONLY else ["privacy-app.html"] if PRIVACY_APP_ONLY else PAGES
     for file in FILES:
