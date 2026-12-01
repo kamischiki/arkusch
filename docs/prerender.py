@@ -17,6 +17,7 @@ What it does
 - --privacy-only: rebuild only the localized app and website privacy pages
 - --why-only: rebuild only the localized Why Arkusch page
 - --about-only: rebuild the localized About and Why pages and add the About footer link
+- --i18n-scripts-only: keep only the English fallback and current-page language bundles
 - Features, data ownership, pricing, privacy, Why Arkusch, and FAQ pages have clean localized routes; their .html URLs remain compatible
 - App Store button gets its real href; Free/PRO lists are written out
 - FAQ uses native details/summary; FAQ, privacy and imprint pages need no runtime JavaScript
@@ -42,6 +43,7 @@ PRIVACY_ONLY = "--privacy-only" in sys.argv[2:]
 PRIVACY_APP_ONLY = "--privacy-app-only" in sys.argv[2:]
 WHY_ONLY = "--why-only" in sys.argv[2:]
 ABOUT_ONLY = "--about-only" in sys.argv[2:]
+I18N_SCRIPTS_ONLY = "--i18n-scripts-only" in sys.argv[2:]
 SEO_ONLY = "--seo-only" in sys.argv[2:]
 HOME_ONLY = "--home-only" in sys.argv[2:]
 CONTROLS_ONLY = "--controls-only" in sys.argv[2:]
@@ -317,6 +319,15 @@ def local_assets(h, current_path):
     return re.sub(
         r'\b(src|srcset|href)="(images|css|js|i18n|fonts|videos)/',
         lambda m: f'{m.group(1)}="{prefix}{m.group(2)}/',
+        h,
+    )
+
+
+def select_locale_dictionaries(h, lang):
+    keep = {"en", lang}
+    return re.sub(
+        r'(?m)^[ \t]*<script src="(?:\.\./)*i18n/(en|de|uk)\.js(?:\?[^"]*)?"[^>]*></script>[ \t]*(?:\n|$)',
+        lambda m: m.group(0) if m.group(1) in keep else "",
         h,
     )
 
@@ -868,6 +879,7 @@ def render(src, file, lang, clean=False):
     h = re.sub(r"<html[^>]*>", f'<html lang="{lang}"{extra}>', h, count=1)
     h = local_page_links(h, lang, current_path)
     h = local_assets(h, current_path)
+    h = select_locale_dictionaries(h, lang)
     return site_footer_about_link(h, file, lang, current_path)
 
 
@@ -883,6 +895,17 @@ if CONTROLS_ONLY:
                 h = controls(read(path), file, lang, path)
                 write(path, site_navigation(h, file, lang, path))
     print("done: language/theme controls, top navigation order and browser theme colors")
+elif I18N_SCRIPTS_ONLY:
+    for file in PAGES:
+        for lang in LANGS:
+            paths = [output_path(file, lang)]
+            if file in CLEAN_ROUTES:
+                clean_path = output_path(file, lang, clean=True)
+                if os.path.exists(clean_path):
+                    paths.append(clean_path)
+            for path in paths:
+                write(path, select_locale_dictionaries(read(path), lang))
+    print("done: current-language dictionaries with English fallback")
 else:
     if SEO_ONLY:
         FILES = []
@@ -944,14 +967,14 @@ if SEO_ONLY:
                 write(path, finalize_page(read(path), file, lang))
 
 # ---- clips: originals (*.mov) -> small web .mp4 + poster, and js/reels-manifest.js (see make_clips.py)
-if not (FAQ_ONLY or FEATURES_ONLY or DATA_OWNERSHIP_ONLY or PRICING_ONLY or PRIVACY_ONLY or PRIVACY_APP_ONLY or WHY_ONLY or ABOUT_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):
+if not (FAQ_ONLY or FEATURES_ONLY or DATA_OWNERSHIP_ONLY or PRICING_ONLY or PRIVACY_ONLY or PRIVACY_APP_ONLY or WHY_ONLY or ABOUT_ONLY or I18N_SCRIPTS_ONLY or SEO_ONLY or HOME_ONLY or CONTROLS_ONLY):
     try:
         import make_clips
         make_clips.main()
     except ImportError:
         print("make_clips.py not found next to prerender.py - clip list not updated")
 
-if not CONTROLS_ONLY:
+if not (CONTROLS_ONLY or I18N_SCRIPTS_ONLY):
     rows = []
     for file in (p for p in PAGES if p not in NOINDEX):
         for lang in LANGS:
@@ -963,3 +986,5 @@ if not CONTROLS_ONLY:
           + "\n".join(rows) + "\n</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
     print("done:", ", ".join(FILES) if FILES else "SEO metadata", "+ localized pages, sitemap.xml robots.txt")
+elif I18N_SCRIPTS_ONLY:
+    print("done: language dictionary script selection")
