@@ -9,6 +9,7 @@ What it does
 - localized text and App Store links are baked into HTML; privacy/legal contact links are static
 - de/ and uk/: full static copies in German / Ukrainian, with hreflang + canonical tags
 - --controls-only: migrate language/theme controls, link Privacy to the app policy, and sync browser theme colors without rebuilding page bodies
+- The top navigation order and destinations are defined centrally in SITE_NAV_ITEMS
 - --seo-only: refresh SEO metadata and remove runtime scripts from static FAQ/privacy/legal pages
 - --features-only: rebuild only the localized Features pages
 - --data-ownership-only: rebuild only the localized data ownership pages
@@ -57,6 +58,14 @@ CLEAN_ROUTES = {
 }
 NOINDEX = {"imprint.html"}
 NO_RUNTIME_JS_PAGES = {"faq.html", "privacy-app.html", "privacy-site.html", "imprint.html"}
+SITE_NAV_ITEMS = (
+    ("nav.why", "why-arkusch.html"),
+    ("nav.features", "features.html"),
+    ("nav.plans", "pricing.html"),
+    ("nav.data", "data-ownership.html"),
+    ("nav.privacy", "privacy-app.html"),
+    ("nav.faq", "faq.html"),
+)
 
 
 def read(p):
@@ -156,6 +165,23 @@ def relative_url(file, current, target, current_path=None):
     return relative_page_url(file, target, current_path or output_path(file, current))
 
 
+def site_navigation(h, file, lang, current_path=None):
+    current_path = current_path or output_path(file, lang)
+
+    def replace(m):
+        links = []
+        for key, target_file in SITE_NAV_ITEMS:
+            href = relative_page_url(target_file, lang, current_path)
+            current = ' aria-current="page"' if file == target_file else ""
+            label = H.escape(t(key, lang) or key, quote=False)
+            links.append(
+                f'        <a href="{H.escape(href, quote=True)}" data-i18n="{key}"{current}>{label}</a>'
+            )
+        return m.group(1) + "\n" + "\n".join(links) + "\n      " + m.group(2)
+
+    return re.sub(r'(<nav class="site-nav">).*?(</nav>)', replace, h, count=1, flags=re.S)
+
+
 def controls(h, file, lang, current_path=None):
     def language_link(m):
         attrs, choice, content = m.group(1), m.group(2), m.group(3)
@@ -212,6 +238,18 @@ def local_page_links(h, lang, current_path):
         route.rstrip("/").split("/")[-1]: file
         for file, route in CLEAN_ROUTES.items()
     }
+
+    def home_link(m):
+        tag = m.group(0)
+        if re.search(r'\bdata-home-link(?:\s|=|>)', tag):
+            return set_attr(
+                tag,
+                "href",
+                relative_page_url("index.html", lang, current_path),
+            )
+        return tag
+
+    h = re.sub(r'<a\b[^>]*>', home_link, h)
 
     def rewrite(m):
         href = m.group(2)
@@ -750,25 +788,6 @@ def render(src, file, lang, clean=False):
         if topics:
             h = re.sub(r'(<!-- faq-content:start -->).*?(<!-- faq-content:end -->)',
                        lambda m: m.group(1) + "\n          " + "\n          ".join(topics) + "\n          " + m.group(2), h, count=1, flags=re.S)
-        h = re.sub(
-            r'(<a\b[^>]*data-i18n="nav\.plans"[^>]*>.*?</a>)',
-            r'\1\n        <a href="data-ownership.html" data-i18n="nav.data">Data &amp; backups</a>',
-            h,
-            count=1,
-            flags=re.S,
-        )
-        h = re.sub(
-            r'(<a href=")index\.html#plans(" data-i18n="nav\.plans")',
-            r'\1pricing.html\2',
-            h,
-            count=1,
-        )
-        h = re.sub(
-            r'(<a href=")[^"]*#why(" data-i18n="nav\.why")',
-            r'\1why-arkusch.html\2',
-            h,
-            count=1,
-        )
     if file == "data-ownership.html":
         if not re.search(r'<!-- data-ownership-content:start -->.*?<!-- data-ownership-content:end -->', h, flags=re.S):
             raise ValueError(f"Missing data ownership content markers in {current_path}")
@@ -781,6 +800,7 @@ def render(src, file, lang, clean=False):
         )
     h = stores(h)
     h = fill(h, lang)
+    h = site_navigation(h, file, lang, current_path)
     h = finalize_page(h, file, lang)
     h = re.sub(
         r'(<script src=")([^"]*(?:i18n/[^"]+\.js|js/i18n\.js))(")',
@@ -803,8 +823,9 @@ if CONTROLS_ONLY:
                 if os.path.exists(clean_path):
                     paths.append(clean_path)
             for path in paths:
-                write(path, controls(read(path), file, lang, path))
-    print("done: language/theme controls, Privacy navigation and browser theme colors")
+                h = controls(read(path), file, lang, path)
+                write(path, site_navigation(h, file, lang, path))
+    print("done: language/theme controls, top navigation order and browser theme colors")
 else:
     if SEO_ONLY:
         FILES = []
