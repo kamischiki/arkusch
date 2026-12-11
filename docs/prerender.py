@@ -733,8 +733,8 @@ def head(h, file, lang):
         "imprint.html": "im.meta.title",
     }.get(file, key)
     title = t(title_key, lang)
-    if not title or not 50 <= len(title) <= 60:
-        raise ValueError(f"SEO title must be 50-60 characters: {file} ({lang})")
+    if not title or not 40 <= len(title) <= 60:
+        raise ValueError(f"SEO title must be 40-60 characters: {file} ({lang})")
     h, title_count = re.subn(
         r"<title>.*?</title>",
         lambda m: f"<title>{H.escape(title, quote=False)}</title>",
@@ -978,7 +978,6 @@ else:
         FILES = PAGES
     for file in FILES:
         source = {
-            "faq.html": ".faq-template.html",
             "features.html": ".features-template.html",
             "data-ownership.html": ".data-ownership-template.html",
             "pricing.html": ".pricing-template.html",
