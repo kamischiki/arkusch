@@ -6,10 +6,10 @@ Arkusch.strings.en = {
   "features.meta.description": "Manage plant records with photos, video notes, custom fields, lineage, locations and GPS pins. Log events and tasks on iPhone, iPad and Mac.",
   "data-ownership.meta.title": "Plant Collection Data & Backups for Collectors | Arkusch",
   "data-ownership.meta.description": "Keep collection records offline, track purchases and cutting sales, import or export CSV, and choose local folder backups or optional private iCloud sync.",
-  "pricing.meta.title": "Plant App Pricing for Collectors: Free vs. PRO | Arkusch",
+  "pricing.meta.title": "Plant Collection App Pricing: Free vs. PRO | Arkusch",
   "pricing.meta.description": "Free includes unlimited plants. Try PRO on your first 50, then unlock it once. Arkusch is a plant database, not a generic watering-reminder app.",
   "why.meta.title": "Why Arkusch? A Plant Database for Collectors | Arkusch",
-  "why.meta.description": "Arkusch is a flexible plant catalogue for collectors: keep video notes, track purchases and sales, and import an existing collection from Excel via CSV.",
+  "why.meta.description": "Arkusch is a flexible plant database for collectors: keep video notes, track purchases and sales, and import an existing collection from Excel via CSV.",
   "about.meta.title": "About Hanna, Arkusch's Creator and Plant Collector | Arkusch",
   "about.meta.description": "Meet Hanna, a plant collector and data professional. She created Arkusch to bring clarity and lasting order to her own growing plant collection.",
   "faq.title": "Frequently asked questions",
@@ -51,7 +51,7 @@ Arkusch.strings.en = {
 
 
 
-  "f1.title": "Your collection, perfectly indexed",
+  "f1.title": "Your plant collection, perfectly indexed",
   "f1.text": "Every plant gets its own entry with photos, video notes, cultivar and a short ID code. Search by name or ID to find it in seconds, whether you have a dozen plants or a thousand.",
   "f1.alt": "List of plants with photo, name, cultivar and ID code, in light and dark mode",
   "f2.title": "Group your plants by room and space",
@@ -60,7 +60,7 @@ Arkusch.strings.en = {
   "f3.title": "Beyond the windowsill: set GPS pins",
   "f3.text": "Never lose a dormant specimen again. Pin outdoor plants with GPS coordinates. When GPS isn't precise enough, check which plants stand nearby. That is a lifesaver when a plant has vanished in winter and the tags have faded.",
   "f3.alt": "Map with a GPS pin for a plant and a list of neighbouring plants",
-  "f4.title": "Record every detail",
+  "f4.title": "Record every detail with custom plant fields",
   "f4.text": "Events, links, tags, purchase history and custom fields on every plant. Skip generic “water me” alerts: create your own tasks with your own instructions, like “Check root health in 3 months” or “Apply systemic treatment”.",
   "f4.lineage": "Create a new plant record by duplicating a parent plant's record. Track lineage, costs, soil pH, light, and income from selling cuttings.",
   "f4.alt": "Plant detail screen with tags, links, purchase history, custom fields, events and reminders",
@@ -72,7 +72,7 @@ Arkusch.strings.en = {
   "nav.plans": "Free & PRO",
   "badge.pro": "PRO",
   "plans.title": "Free to start, one-time unlock",
-  "plans.lead": "Free includes unlimited plants and photos, plus 10 videos total across your collection. Try PRO features on your first 50 plants.",
+  "plans.lead": "The free plant collection app includes unlimited plants and photos, plus 10 videos total across your collection. Try PRO features on your first 50 plants.",
   "plans.free.title": "Free",
   "plans.free.sub": "No plant limit, no time limit.",
   "plans.pro.title": "PRO",
@@ -133,7 +133,7 @@ Arkusch.strings.en = {
   "android.testers.link": "Get in contact",
 
   "why.title": "Why Arkusch?",
-  "why.lead": "No generic watering reminders, AI-generated plant IDs, or one-size-fits-all care tips. Arkusch is a flexible catalogue and inventory built around the details plant collectors actually track.",
+  "why.lead": "No generic watering reminders, AI-generated plant IDs, or one-size-fits-all care tips. Arkusch is a plant database built around the details plant collectors actually track — not a spreadsheet.",
   "why1.title": "Video notes",
   "why1.text": "Record a quick video note when your hands are dirty or typing is a pain, or capture a plant's growth over time.",
   "why2.title": "Purchases & sales",
@@ -148,6 +148,7 @@ Arkusch.strings.en = {
   "privacy.link": "Read the app's full privacy policy",
 
   "story.title": "Made by a collector, for collectors",
+  "story.h2": "The story behind Arkusch",
  "story.p1": "Hi, I'm Hanna. I work with data and collect plants. I created Arkusch to finally bring order to my own collection.",
   "story.p2": "The name comes from аркуш, Ukrainian for a sheet of paper: one sheet for every plant. That is exactly how I envision this app: as a digital notebook for tracking plants.",
   "story.p3": "If you like it or have ideas for improvement, drop me a line, I always welcome feedback!",

@@ -146,6 +146,7 @@ Arkusch.strings.de = {
   "privacy.link": "Datenschutzerklärung der App lesen",
 
   "story.title": "Von einer Sammlerin für Sammler",
+  "story.h2": "Die Geschichte hinter Arkusch",
   "story.p1": "Hallo, ich bin Hanna. Ich arbeite mit Daten und sammle Pflanzen. Ich habe Arkusch entwickelt, um endlich Ordnung in meine eigene Sammlung zu bringen.",
   "story.p2": "Der Name kommt von аркуш, ukrainisch für „Blatt Papier“: ein Blatt für jede Pflanze. Genau so sehe ich diese App: als digitales Notizbuch für die Pflanzenpflege.",
   "story.p3": "Wenn es dir gefällt oder du Ideen zur Verbesserung hast, schreib mir gerne, ich freue mich immer über Feedback!",
