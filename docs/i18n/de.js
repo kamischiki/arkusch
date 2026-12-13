@@ -34,7 +34,7 @@ Arkusch.strings.de = {
   "theme.indoor": "Drinnen",
 
   "hero.line1": "Schluss mit endlosen Tabellen.",
-  "hero.line2": "Verbring die Zeit lieber mit deinen Pflanzen.",
+  "hero.line2": "Behalte Namen, Fotos und alle Details dort, wo sie hingehören.",
   "hero.category": "Pflanzensammlungs-App und Datenbank für leidenschaftliche Sammlerinnen und Sammler.",
   "hero.lead": "Hast du viele Pflanzen? (Ich meine, wirklich viele!) Kennst du ihre genauen Namen, verfolgst ihre Abstammung und beobachtest stolz, wie sich jedes neue Blatt entfaltet?",
   "hero.lead2": "Wenn deine Sammlung längst über einfache Notizen hinausgewachsen ist, ist Arkusch für dich. Es ist ein flexibler Pflanzenkatalog und ein Inventar mit Platz für Abstammung, Standorte, Verlauf und all die Details, die dir wichtig sind.",
