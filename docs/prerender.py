@@ -647,6 +647,14 @@ def structured_data(file, lang):
             "@graph": [
                 application,
                 {
+                    "@type": "WebSite",
+                    "@id": f"{BASE}/#website",
+                    "name": "Arkusch",
+                    "url": BASE,
+                    "inLanguage": lang,
+                    "publisher": {"@id": organization_id},
+                },
+                {
                     "@type": "Organization",
                     "@id": organization_id,
                     "name": "Arkusch",
@@ -1031,6 +1039,32 @@ if not (CONTROLS_ONLY or I18N_SCRIPTS_ONLY or BRAND_LOGOS_ONLY):
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
           + "\n".join(rows) + "\n</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
-    print("done:", ", ".join(FILES) if FILES else "SEO metadata", "+ localized pages, sitemap.xml robots.txt")
+    llms = f"""# Arkusch
+
+> Arkusch is an offline plant-collection tracker and database for serious plant collectors. One structured record per plant — photos, videos, custom fields, GPS pins, and lineage — with optional iCloud sync. Free to use; a one-time PRO unlock adds the full feature set. No subscription, no account.
+
+Arkusch runs on iPhone, iPad and Mac. Collections can be imported from Excel/CSV and exported at any time. Your data stays on your device, with optional sync through your own private iCloud.
+
+## Key pages
+
+- [Home]({url("index.html", "en")}): what Arkusch is and who it is for
+- [Features]({url("features.html", "en")}): how Arkusch works
+- [Why Arkusch]({url("why-arkusch.html", "en")}): the design philosophy
+- [Pricing]({url("pricing.html", "en")}): free version vs one-time PRO
+- [FAQ]({url("faq.html", "en")}): answers to common questions
+- [Data & backups]({url("data-ownership.html", "en")}): offline storage, iCloud sync, CSV export
+
+## Languages
+
+- [English]({url("index.html", "en")})
+- [Deutsch]({url("index.html", "de")})
+- [Українська]({url("index.html", "uk")})
+
+## App
+
+- [Arkusch on the App Store]({URLS["ios"]})
+"""
+    write("llms.txt", llms)
+    print("done:", ", ".join(FILES) if FILES else "SEO metadata", "+ localized pages, sitemap.xml robots.txt llms.txt")
 elif I18N_SCRIPTS_ONLY:
     print("done: language dictionary script selection")
