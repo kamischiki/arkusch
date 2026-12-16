@@ -6,18 +6,18 @@ Arkusch runs on iPhone, iPad and Mac. Collections can be imported from Excel/CSV
 
 ## Key pages
 
-- [Home](https://arkusch.kamischiki.de/): what Arkusch is and who it is for
-- [Features](https://arkusch.kamischiki.de/features/): how Arkusch works
-- [Why Arkusch](https://arkusch.kamischiki.de/why-arkusch/): the design philosophy
-- [Pricing](https://arkusch.kamischiki.de/pricing/): free version vs one-time PRO
-- [FAQ](https://arkusch.kamischiki.de/faq/): answers to common questions
-- [Data & backups](https://arkusch.kamischiki.de/data-ownership/): offline storage, iCloud sync, CSV export
+- [Home](https://arkusch.kamischiki.d/): what Arkusch is and who it is for
+- [Features](https://arkusch.kamischiki.d/features/): how Arkusch works
+- [Why Arkusch](https://arkusch.kamischiki.d/why-arkusch/): the design philosophy
+- [Pricing](https://arkusch.kamischiki.d/pricing/): free version vs one-time PRO
+- [FAQ](https://arkusch.kamischiki.d/faq/): answers to common questions
+- [Data & backups](https://arkusch.kamischiki.d/data-ownership/): offline storage, iCloud sync, CSV export
 
 ## Languages
 
-- [English](https://arkusch.kamischiki.de/)
-- [Deutsch](https://arkusch.kamischiki.de/de/)
-- [Українська](https://arkusch.kamischiki.de/uk/)
+- [English](https://arkusch.kamischiki.d/)
+- [Deutsch](https://arkusch.kamischiki.d/de/)
+- [Українська](https://arkusch.kamischiki.d/uk/)
 
 ## App
 
