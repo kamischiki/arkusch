@@ -34,8 +34,9 @@ Arkusch.strings.en = {
   "theme.indoor": "Indoor",
 
   "hero.line1": "Your plant collection deserves more than a spreadsheet.",
-  "hero.line2": "Keep names, photos, and every detail right where they belong.",
+  "hero.line2": "Plant collection tracker for rare-plant collectors",
   "hero.category": "Plant collection tracker and app for serious aroid and rare-plant collectors.",
+  "hero.trust": "Offline. No account. No subscription.",
   "hero.lead": "Do you have a lot of plants? (I mean, really a lot!) Do you know their exact names, keep track of their lineage, and watch proudly as every new leaf unfolds?",
   "hero.lead2": "If your rare plant collection has long outgrown casual notes, Arkusch is for you. It gives you a dedicated plant catalogue and inventory for serious collecting, with room for lineage, locations, history, and the details that matter to you.",
   "intro.text": "Build precise records for your botanical treasures — aroid collection management with flexible tools that keep the admin from getting in the way.",

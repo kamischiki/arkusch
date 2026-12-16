@@ -5,6 +5,9 @@ section { padding-block: clamp(40px, 6vw, 80px); }
 .hero__grid { display: grid; gap: clamp(32px, 5vw, 64px); align-items: center; }
 .hero__copy { display: grid; gap: var(--pad-3); }
 .hero h1 { font-size: var(--step-4); font-weight: 700; }
+.hero__sub { color: var(--accent); font-size: var(--step-2); font-weight: 500; }
+.hero__trust { color: var(--text); font-size: var(--step-1); font-weight: 700; }
+/* .hero__category and .ruled__sub are still used by the prerendered de/uk pages until they are regenerated */
 .hero__category { color: var(--text); font-size: var(--step--1); font-weight: 700; }
 .hero__body { display: grid; gap: var(--pad-2); }
 .hero__lead { font-size: var(--step-1); color: var(--text-2); }
