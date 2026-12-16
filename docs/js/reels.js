@@ -66,19 +66,19 @@
     var pos = 0, current = order[0];
     var loaded = false, visible = false, userPaused = false;
 
-    // Poster right away (a small image), so the card is never an empty box while the video waits.
-    var first = list[current];
-    if (first.poster) video.poster = path(first.poster);
     video.addEventListener("error", function () {
       console.warn("Arkusch clip failed to load:", video.currentSrc || video.getAttribute("src"),
         "- check that this file exists on the site and is H.264 MP4");
     });
     video.addEventListener("loadeddata", function () { video.classList.add("is-ready"); });
 
-    function load(i, playNow) {
+    function setPoster(reel) {
+      if (reel.poster) video.poster = path(reel.poster); else video.removeAttribute("poster");
+    }
+    function load(i, playNow, updatePoster) {
       var reel = list[i];
       video.pause();
-      if (reel.poster) video.poster = path(reel.poster); else video.removeAttribute("poster");
+      if (updatePoster !== false) setPoster(reel);
       if (manual) { video.preload = "none"; video.src = path(reel.src); }
       else { video.preload = playNow ? "auto" : "metadata"; video.src = path(reel.src) + "#t=0.1"; }
       loaded = true; userPaused = false;
@@ -97,7 +97,15 @@
     if (manual) {
       video.controls = true;          // native controls; custom play/sound buttons not needed
       toggle.hidden = true; sound.hidden = true;
-      load(current, false);
+      load(current, false, false);
+      if ("IntersectionObserver" in window) {
+        var posterNear = new IntersectionObserver(function (es) {
+          if (es[0].isIntersecting) { posterNear.disconnect(); setPoster(list[current]); }
+        }, { rootMargin: "200px 0px" });
+        posterNear.observe(video);
+      } else {
+        setPoster(list[current]);
+      }
     } else {
       var near = new IntersectionObserver(function (es) {
         if (es[0].isIntersecting) { near.disconnect(); if (!loaded) { load(current, false); sync(); } }
