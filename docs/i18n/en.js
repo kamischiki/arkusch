@@ -34,20 +34,22 @@ Arkusch.strings.en = {
   "theme.indoor": "Indoor",
 
   "hero.line1": "Your plant collection deserves more than a spreadsheet.",
-  "hero.line2": "Plant collection tracker for rare-plant collectors",
+  "hero.line2": "Offline · No account · No subscription · Tracker for serious growers",
   "hero.category": "Plant collection tracker and app for serious aroid and rare-plant collectors.",
   "hero.trust": "Offline. No account. No subscription.",
+  "hero.value": "Unlimited plants, unlimited photos, and iCloud sync & backup are free. PRO is a one-time purchase — about the price of a cutting.",
+  "hero.value.link": "See what's in Free vs. PRO",
   "hero.lead": "Do you have a lot of plants? (I mean, really a lot!) Do you know their exact names, keep track of their lineage, and watch proudly as every new leaf unfolds?",
-  "hero.lead2": "If your rare plant collection has long outgrown casual notes, Arkusch is for you. It gives you a dedicated plant catalogue and inventory for serious collecting, with room for lineage, locations, history, and the details that matter to you.",
-  "intro.text": "Build precise records for your botanical treasures — aroid collection management with flexible tools that keep the admin from getting in the way.",
+  "hero.lead2": "If your rare plant collection has long outgrown casual notes, Arkusch is for you. It gives you a dedicated plant catalogue and inventory for serious collecting, with room for details that matter to you.",
+  "intro.text": "Build precise records for your botanical treasures without admin overhead.",
   
   "hero.platforms": "For iPhone, iPad and Mac. Free to start.",
   "hero.alt": "Arkusch on three iPhones in a garden: the collection list, a location map, and a plant detail page",
 
 
-  "cta.ios": "Download on the App Store",
+  "cta.ios": "Get for iOS & iPadOS",
   "cta.ios.soon": "iPhone & iPad – coming soon",
-  "cta.mac": "Download for Mac",
+  "cta.mac": "Get for Mac",
   "cta.mac.soon": "Download for Mac",
 
 

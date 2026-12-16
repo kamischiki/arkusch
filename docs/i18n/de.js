@@ -36,6 +36,8 @@ Arkusch.strings.de = {
   "hero.line1": "Schluss mit endlosen Tabellen.",
   "hero.line2": "Behalte Namen, Fotos und alle Details dort, wo sie hingehören.",
   "hero.category": "Pflanzensammlungs-App und Datenbank für leidenschaftliche Sammlerinnen und Sammler.",
+  "hero.value": "Unbegrenzt viele Pflanzen, unbegrenzt viele Fotos und iCloud-Synchronisierung & Backup sind kostenlos. PRO ist ein einmaliger Kauf – etwa für den Preis eines Stecklings.",
+  "hero.value.link": "Sieh dir Gratis & PRO im Vergleich an",
   "hero.lead": "Hast du viele Pflanzen? (Ich meine, wirklich viele!) Kennst du ihre genauen Namen, verfolgst ihre Abstammung und beobachtest stolz, wie sich jedes neue Blatt entfaltet?",
   "hero.lead2": "Wenn deine Sammlung längst über einfache Notizen hinausgewachsen ist, ist Arkusch für dich. Es ist ein flexibler Pflanzenkatalog und ein Inventar mit Platz für Abstammung, Standorte, Verlauf und all die Details, die dir wichtig sind.",
   "intro.text": "Erfasse deine botanischen Schätze präzise mit flexiblen Werkzeugen, die dir den Verwaltungsaufwand abnehmen.",
