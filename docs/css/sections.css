@@ -16,6 +16,8 @@ section { padding-block: clamp(40px, 6vw, 80px); }
 .hero__art img { width: 100%; max-width: 360px; margin-inline: auto; }
 /* let the logo's ruled lines fade out instead of stopping at the image edge */
 .hero__art { -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); }
+/* Hero product shot: app-screens composite; .shot gives it the same rounded corners + shadow as the feature screens */
+.hero__shot { width: 100%; max-width: 360px; margin-inline: auto; }
 @media (min-width: 900px) { .hero__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } }
 
 /* Features: screens alternate left/right and overlap vertically, so the next

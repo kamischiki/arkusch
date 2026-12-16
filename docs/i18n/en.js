@@ -42,7 +42,7 @@ Arkusch.strings.en = {
   "intro.text": "Build precise records for your botanical treasures — aroid collection management with flexible tools that keep the admin from getting in the way.",
   
   "hero.platforms": "For iPhone, iPad and Mac. Free to start.",
-  "hero.alt": "Arkusch on two iPhones in light and dark mode, showing a list of plants with photos and ID codes",
+  "hero.alt": "Arkusch on three iPhones in a garden: the collection list, a location map, and a plant detail page",
 
 
   "cta.ios": "Download on the App Store",
