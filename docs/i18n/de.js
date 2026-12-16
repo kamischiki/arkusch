@@ -34,7 +34,7 @@ Arkusch.strings.de = {
   "theme.indoor": "Drinnen",
 
   "hero.line1": "Schluss mit endlosen Tabellen.",
-  "hero.line2": "Verbring die Zeit lieber mit deinen Pflanzen.",
+  "hero.line2": "Behalte Namen, Fotos und alle Details dort, wo sie hingehören.",
   "hero.category": "Pflanzensammlungs-App und Datenbank für leidenschaftliche Sammlerinnen und Sammler.",
   "hero.lead": "Hast du viele Pflanzen? (Ich meine, wirklich viele!) Kennst du ihre genauen Namen, verfolgst ihre Abstammung und beobachtest stolz, wie sich jedes neue Blatt entfaltet?",
   "hero.lead2": "Wenn deine Sammlung längst über einfache Notizen hinausgewachsen ist, ist Arkusch für dich. Es ist ein flexibler Pflanzenkatalog und ein Inventar mit Platz für Abstammung, Standorte, Verlauf und all die Details, die dir wichtig sind.",
@@ -146,6 +146,7 @@ Arkusch.strings.de = {
   "privacy.link": "Datenschutzerklärung der App lesen",
 
   "story.title": "Von einer Sammlerin für Sammler",
+  "story.h2": "Die Geschichte hinter Arkusch",
   "story.p1": "Hallo, ich bin Hanna. Ich arbeite mit Daten und sammle Pflanzen. Ich habe Arkusch entwickelt, um endlich Ordnung in meine eigene Sammlung zu bringen.",
   "story.p2": "Der Name kommt von аркуш, ukrainisch für „Blatt Papier“: ein Blatt für jede Pflanze. Genau so sehe ich diese App: als digitales Notizbuch für die Pflanzenpflege.",
   "story.p3": "Wenn es dir gefällt oder du Ideen zur Verbesserung hast, schreib mir gerne, ich freue mich immer über Feedback!",

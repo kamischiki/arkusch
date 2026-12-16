@@ -1,0 +1,24 @@
+# Arkusch
+
+> Arkusch is an offline plant-collection tracker and database for serious plant collectors. One structured record per plant — photos, videos, custom fields, GPS pins, and lineage — with optional iCloud sync. Free to use; a one-time PRO unlock adds the full feature set. No subscription, no account.
+
+Arkusch runs on iPhone, iPad and Mac. Collections can be imported from Excel/CSV and exported at any time. Your data stays on your device, with optional sync through your own private iCloud.
+
+## Key pages
+
+- [Home](https://arkusch.kamischiki.de/): what Arkusch is and who it is for
+- [Features](https://arkusch.kamischiki.de/features/): how Arkusch works
+- [Why Arkusch](https://arkusch.kamischiki.de/why-arkusch/): the design philosophy
+- [Pricing](https://arkusch.kamischiki.de/pricing/): free version vs one-time PRO
+- [FAQ](https://arkusch.kamischiki.de/faq/): answers to common questions
+- [Data & backups](https://arkusch.kamischiki.de/data-ownership/): offline storage, iCloud sync, CSV export
+
+## Languages
+
+- [English](https://arkusch.kamischiki.de/)
+- [Deutsch](https://arkusch.kamischiki.de/de/)
+- [Українська](https://arkusch.kamischiki.de/uk/)
+
+## App
+
+- [Arkusch on the App Store](https://apps.apple.com/de/app/arkusch/id6786742492)
