@@ -40,16 +40,16 @@ Arkusch.strings.de = {
   "hero.value": "Unbegrenzt viele Pflanzen, unbegrenzt viele Fotos und iCloud-Synchronisierung & Backup sind kostenlos. PRO ist ein einmaliger Kauf – etwa für den Preis eines Stecklings.",
   "hero.value.link": "Sieh dir an, was in Gratis und PRO enthalten ist",
   "hero.lead": "Hast du viele Pflanzen? (Ich meine, wirklich viele!) Kennst du ihre genauen Namen, verfolgst ihre Abstammung und beobachtest stolz, wie sich jedes neue Blatt entfaltet?",
-  "hero.lead2": "Wenn deine Sammlung seltener Pflanzen längst über einfache Notizen hinausgewachsen ist, ist Arkusch für dich. Du bekommst einen eigenen Pflanzenkatalog und ein Inventar für das ernsthafte Sammeln, mit Platz für die Details, die dir wichtig sind.",
-  "intro.text": "Erfasse deine botanischen Schätze präzise – ganz ohne Verwaltungsaufwand.",
+  "hero.lead2": "Wenn deine Sammlung längst über einfache Notizen hinausgewachsen ist, ist Arkusch für dich. Es ist ein Katalog mit Platz für alle Details, die dir wichtig sind.",
+  "intro.text": "Erfasse deine botanischen Schätze ganz ohne Verwaltungsaufwand.",
 
   "hero.platforms": "Für iPhone, iPad und Mac. Gratis zum Start.",
   "hero.alt": "Arkusch auf drei iPhones im Garten: die Pflanzenliste, eine Standortkarte und eine Pflanzendetailseite",
 
-  "cta.ios": "Für iOS & iPadOS laden",
+  "cta.ios": "Für iOS & iPadOS",
   "cta.ios.soon": "iPhone & iPad – bald verfügbar",
-  "cta.mac": "Für Mac laden",
-  "cta.mac.soon": "Für Mac laden",
+  "cta.mac": "Für Mac",
+  "cta.mac.soon": "Für Mac",
 
 
   "f1.title": "Deine Sammlung, perfekt katalogisiert",
